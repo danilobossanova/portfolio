@@ -114,6 +114,8 @@ export default defineNuxtConfig({
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || '',
       useHttpRepositories: process.env.NUXT_PUBLIC_USE_HTTP_REPOSITORIES === 'true',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+      // Nome completo exibido em Article.author (o CMS nao modela autoria).
+      authorName: process.env.NUXT_PUBLIC_AUTHOR_NAME || 'Danilo Fernando',
     },
   },
 

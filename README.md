@@ -8,7 +8,7 @@ Portfólio pessoal construído como SSG (Static Site Generation) em **Nuxt 3 + T
 - **i18n** via `@nuxtjs/i18n` (`pt-BR` como default, `en` em `/en/...`).
 - **Clean Architecture** em `core/` — domínio, aplicação, infraestrutura isolados.
 - **Dependency Injection** via plugin Nuxt (composition root em `core/application/container.ts`).
-- **Repositórios plugáveis** — estáticos agora, HTTP quando a API existir (`NUXT_PUBLIC_USE_HTTP_REPOSITORIES=true`).
+- **Repositórios plugáveis** — estáticos in-memory para dev offline, ou **GraphQL** contra o CMS próprio (ativar com `NUXT_PUBLIC_USE_HTTP_REPOSITORIES=true`).
 - **Vitest** para testes unitários do domínio e da infraestrutura.
 - **ESLint + Prettier** (`eslint.config.js`, `.prettierrc`).
 - **Acessibilidade** — skip-link, `aria-label` nos botões de ícone, tokens de tema com contraste consciente.
@@ -39,17 +39,35 @@ npm run test       # Vitest
 npm run test:watch
 ```
 
-## Migrando para a API (futuro)
+## Consumindo o CMS (GraphQL)
 
-Quando o CMS (Strapi, Directus) ou o backend (Spring Boot, Laravel) estiver pronto:
+O CMS próprio (`github.com/danilobossanova/cms`) expõe uma API GraphQL pública
+em `POST /graphql` com queries como `paginaInicial(idioma)`, `artigos(...)`,
+`artigoPorSlug`, `projetos(...)`, `projetoPorSlug` e `configuracaoSite(idioma)`.
+
+Para ativá-lo no portfolio:
 
 1. Setar no `.env`:
-   ```env
-   NUXT_PUBLIC_USE_HTTP_REPOSITORIES=true
-   NUXT_PUBLIC_API_BASE_URL=https://api.seu-dominio.com
-   ```
-2. O `plugins/container.ts` injetará os repositórios HTTP automaticamente. **Nenhum componente precisa ser alterado.**
-3. Ajustar parsing/contratos nos `core/infrastructure/repositories/http/*` se o schema da API divergir do domínio.
+
+    ```env
+    NUXT_PUBLIC_USE_HTTP_REPOSITORIES=true
+    NUXT_PUBLIC_API_BASE_URL=https://cms.danilofernando.dev
+    # (dev local do CMS: http://localhost:8080)
+    NUXT_PUBLIC_AUTHOR_NAME="Danilo Fernando"
+    ```
+
+2. O `plugins/container.ts` instancia `HttpArticleRepository` /
+   `HttpProjectRepository` / `HttpSiteContentRepository` — adapters GraphQL
+   que convertem o shape do CMS (em português) para as entidades do domínio
+   (em inglês). **Nenhum componente Vue precisa mudar.**
+
+3. A conversão DTO→domínio vive em `core/infrastructure/graphql/mappers.ts`;
+   queries em `queries.ts`; cliente `fetch` leve em `client.ts`. Se o schema
+   do CMS evoluir, ajuste estes arquivos.
+
+**CORS:** o CMS restringe origens aceitas via `APP_CORS_ORIGENS_PERMITIDAS`.
+Certifique-se de incluir a origem deste site (ex.: `https://danilofernando.dev`
+e `http://localhost:3000` para dev) no `.env` do CMS.
 
 ## Estrutura
 

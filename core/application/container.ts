@@ -29,6 +29,12 @@ import { HttpSiteContentRepository } from '@core/infrastructure/repositories/htt
 export interface ContainerConfig {
   readonly useHttpRepositories: boolean
   readonly apiBaseUrl: string
+  /**
+   * Nome completo exibido em `Article.author`. O CMS não modela
+   * autoria (site de um único autor), então o nome é injetado estaticamente.
+   * Default vazio — o consumidor pode preencher pela configuração do site.
+   */
+  readonly authorName?: string
 }
 
 export interface AppContainer {
@@ -52,7 +58,7 @@ export function buildContainer(config: ContainerConfig): AppContainer {
     : new StaticProjectRepository()
 
   const articleRepo: ArticleRepository = config.useHttpRepositories
-    ? new HttpArticleRepository(config.apiBaseUrl)
+    ? new HttpArticleRepository(config.apiBaseUrl, config.authorName ?? '')
     : new StaticArticleRepository()
 
   const siteRepo: SiteContentRepository = config.useHttpRepositories

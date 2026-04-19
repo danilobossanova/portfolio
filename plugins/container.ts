@@ -21,6 +21,7 @@ export default defineNuxtPlugin(() => {
   const container = buildContainer({
     useHttpRepositories: Boolean(config.public.useHttpRepositories),
     apiBaseUrl: String(config.public.apiBaseUrl ?? ''),
+    authorName: String(config.public.authorName ?? 'Danilo Fernando'),
   })
   return { provide: { container } }
 })
