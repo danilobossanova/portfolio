@@ -37,13 +37,10 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] },
-      {
-        name: 'Newsreader',
-        provider: 'google',
-        weights: [400, 700],
-        styles: ['normal', 'italic'],
-      },
+      // Jost drives both `font-display` and `font-headline`.
+      { name: 'Jost', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Open Sans', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600] },
     ],
     defaults: {
       weights: [400],
@@ -71,7 +68,8 @@ export default defineNuxtConfig({
           content:
             'Portfólio do Engenheiro de Software Senior — arquitetura, sistemas distribuídos, APIs e integrações confiáveis.',
         },
-        { name: 'theme-color', content: '#171717' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#121118', media: '(prefers-color-scheme: dark)' },
         // Open Graph
         { property: 'og:type', content: 'website' },
         { property: 'og:title', content: 'Portfólio — Engenheiro de Software Senior' },

@@ -7,20 +7,28 @@ defineProps<{ error: NuxtError }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const handleError = () => clearError({ redirect: localePath('/') })
+
+useHead({ title: t('pages.notFound.title') })
 </script>
 
 <template>
   <NuxtLayout>
-    <section class="min-h-[60vh] flex items-center justify-center px-6 md:px-8">
-      <div class="max-w-xl text-center space-y-6">
-        <p class="font-headline text-7xl font-bold">{{ error.statusCode }}</p>
-        <h1 class="font-headline text-3xl md:text-4xl font-bold">
+    <section class="hero-aura min-h-[70vh] flex items-center justify-center px-6 lg:px-10 py-20">
+      <div class="max-w-xl text-center flex flex-col items-center gap-5">
+        <p class="font-display text-[64px] leading-none font-semibold text-primary tabular-nums">
+          {{ error.statusCode }}
+        </p>
+        <h1
+          class="font-display text-[28px] leading-[34px] lg:text-[40px] lg:leading-[48px] tracking-[-0.6px] font-semibold text-on-surface text-balance"
+        >
           {{ t('pages.notFound.title') }}
         </h1>
-        <p class="text-on-surface-variant">{{ t('pages.notFound.description') }}</p>
+        <p class="font-body text-[17px] leading-[28px] text-on-surface-muted text-pretty">
+          {{ t('pages.notFound.description') }}
+        </p>
         <button
           type="button"
-          class="bg-primary text-on-primary px-8 py-4 font-medium rounded-sm hover:opacity-90 transition-all"
+          class="mt-2 inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-primary text-on-primary font-headline text-[15px] font-semibold hover:bg-on-primary-soft transition-colors"
           @click="handleError"
         >
           {{ t('pages.notFound.home') }}

@@ -4,6 +4,7 @@ import ProjectCard from '~/components/common/ProjectCard.vue'
 import PageHeader from '~/components/common/PageHeader.vue'
 
 const { t } = useI18n()
+const { toneAt } = useAccent()
 const { data: projects } = useProjectList()
 
 useHead({ title: t('pages.projects.title') })
@@ -16,11 +17,19 @@ useHead({ title: t('pages.projects.title') })
       :title="t('pages.projects.title')"
       :subtitle="t('pages.projects.subtitle')"
     />
-    <section class="max-w-7xl mx-auto px-6 md:px-8 pb-24 md:pb-32">
-      <div v-if="projects && projects.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <ProjectCard v-for="project in projects" :key="project.slug" :project="project" />
+    <section class="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-24">
+      <div
+        v-if="projects && projects.length"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
+      >
+        <ProjectCard
+          v-for="(project, index) in projects"
+          :key="project.slug"
+          :project="project"
+          :tone="toneAt(index)"
+        />
       </div>
-      <p v-else class="text-on-surface-variant">{{ t('pages.projects.empty') }}</p>
+      <p v-else class="font-body text-on-surface-muted">{{ t('pages.projects.empty') }}</p>
     </section>
   </div>
 </template>

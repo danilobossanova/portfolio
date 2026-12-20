@@ -3,51 +3,86 @@
 @tailwind utilities;
 
 /*
- * Design tokens — declared OUTSIDE of @layer base on purpose.
- * Tailwind 3's content scanner does not see `dark` as a class (it's added at
- * runtime by @vueuse useDark()), so putting the `.dark { ... }` block inside
+ * Design tokens — V2 "Clean Modern".
+ *
+ * Declared OUTSIDE of @layer base on purpose: Tailwind 3's content scanner
+ * never sees `dark` as a class (it is applied on <html> at runtime by
+ * @nuxtjs/color-mode), so putting the `.dark { ... }` block inside
  * @layer base makes the purge pipeline strip it. Keeping the tokens as raw
  * global CSS sidesteps the whole thing.
+ *
+ * Values are space-separated RGB triplets so Tailwind's alpha modifiers
+ * (`bg-primary/40`) keep working — see `withOpacity()` in tailwind.config.ts.
+ *
+ * The dark palette's "soft" accents are authored in the design as translucent
+ * overlays (e.g. rgba(200 51 11 / 0.22)). They are pre-composited here against
+ * the dark surface so they stay plain triplets and remain alpha-modifiable.
  */
 :root {
-  --color-background: 248 249 250;
-  --color-surface: 255 255 255;
-  --color-on-surface: 25 28 29;
-  --color-on-surface-variant: 68 71 77;
-  --color-primary: 0 0 0;
-  --color-on-primary: 255 255 255;
-  --color-surface-container: 237 238 239;
-  --color-surface-container-low: 243 244 245;
-  --color-surface-container-high: 231 232 233;
-  --color-surface-container-highest: 225 227 228;
-  --color-surface-container-lowest: 255 255 255;
-  --color-outline-variant: 197 198 205;
-  --color-secondary-container: 218 225 227;
-  --color-on-secondary-container: 93 100 102;
-  --color-primary-container: 13 28 50;
+  /* Surfaces */
+  --color-surface: 255 255 255; /* #ffffff */
+  --color-surface-subtle: 248 249 252; /* #f8f9fc */
+  --color-surface-card: 255 255 255; /* #ffffff */
+  --color-on-surface: 18 17 24; /* #121118 */
+  --color-on-surface-muted: 94 90 110; /* #5e5a6e */
+  --color-outline-subtle: 236 234 244; /* #eceaf4 */
+
+  /* Primary — terracotta */
+  --color-primary: 200 51 11; /* #c8330b */
+  --color-primary-bright: 247 80 35; /* #f75023 */
+  --color-primary-soft: 255 240 235; /* #fff0eb */
+  --color-on-primary-soft: 168 41 6; /* #a82906 */
+  --color-on-primary: 255 255 255; /* #ffffff */
+
+  /* Secondary — green */
+  --color-secondary: 15 122 56; /* #0f7a38 */
+  --color-secondary-soft: 232 248 238; /* #e8f8ee */
+  --color-on-secondary-soft: 14 107 49; /* #0e6b31 */
+
+  /* Tertiary — violet */
+  --color-tertiary: 94 71 214; /* #5e47d6 */
+  --color-tertiary-soft: 241 238 255; /* #f1eeff */
+  --color-on-tertiary-soft: 71 50 181; /* #4732b5 */
+
+  /* Brand badge chips (hero) */
+  --color-badge-quarkus: 13 27 42; /* #0d1b2a */
+  --color-badge-spring: 16 36 20; /* #102414 */
+  --color-badge-oracle: 42 8 8; /* #2a0808 */
+
+  /* Elevation */
+  --shadow-card: 0 18px 50px rgb(18 17 24 / 0.06);
+  --shadow-float: 0 12px 32px rgb(18 17 24 / 0.1);
 }
 
-/*
- * Claude Code-inspired warm dark theme.
- * Near-black warm gray background, marfim off-white text, terracotta accent.
- * Avoids cool blues/greens that were fighting the editorial serif headlines.
- */
 html.dark {
-  --color-background: 23 23 23; /* #171717 — near-black warm */
-  --color-surface: 28 28 28; /* #1c1c1c */
-  --color-on-surface: 235 230 220; /* #ebe6dc — warm off-white */
-  --color-on-surface-variant: 163 158 147; /* #a39e93 — muted warm gray */
-  --color-surface-container: 38 36 34; /* #262422 */
-  --color-surface-container-low: 30 28 26; /* #1e1c1a */
-  --color-surface-container-high: 48 45 42; /* #302d2a */
-  --color-surface-container-highest: 58 54 50; /* #3a3632 */
-  --color-surface-container-lowest: 23 23 23; /* #171717 — same as bg, sits flat */
-  --color-primary: 217 119 87; /* #d97757 — Claude terracotta */
-  --color-on-primary: 23 23 23; /* #171717 */
-  --color-outline-variant: 68 64 60; /* #44403c — warm gray border */
-  --color-secondary-container: 48 42 38; /* #302a26 */
-  --color-on-secondary-container: 194 186 174; /* #c2baae */
-  --color-primary-container: 217 119 87; /* #d97757 */
+  /* Surfaces */
+  --color-surface: 18 17 24; /* #121118 */
+  --color-surface-subtle: 27 25 38; /* #1b1926 */
+  --color-surface-card: 30 28 42; /* #1e1c2a */
+  --color-on-surface: 244 243 248; /* #f4f3f8 */
+  --color-on-surface-muted: 180 176 199; /* #b4b0c7 */
+  --color-outline-subtle: 46 43 63; /* #2e2b3f */
+
+  /* Primary — terracotta, lifted for contrast on dark */
+  --color-primary: 224 70 29; /* #e0461d */
+  --color-primary-bright: 247 80 35; /* #f75023 */
+  --color-primary-soft: 58 24 21; /* primary @ 22% over surface */
+  --color-on-primary-soft: 255 156 128; /* #ff9c80 */
+  --color-on-primary: 255 255 255; /* #ffffff */
+
+  /* Secondary — green */
+  --color-secondary: 34 179 89; /* #22b359 */
+  --color-secondary-soft: 17 42 32; /* secondary @ 24% over surface */
+  --color-on-secondary-soft: 109 230 152; /* #6de698 */
+
+  /* Tertiary — violet */
+  --color-tertiary: 140 120 242; /* #8c78f2 */
+  --color-tertiary-soft: 38 31 73; /* tertiary @ 26% over surface */
+  --color-on-tertiary-soft: 197 186 255; /* #c5baff */
+
+  /* Elevation */
+  --shadow-card: 0 18px 50px rgb(0 0 0 / 0.34);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.42);
 }
 
 @layer base {
@@ -56,17 +91,20 @@ html.dark {
   }
 
   body {
-    @apply bg-background text-on-surface font-body antialiased;
+    @apply bg-surface text-on-surface font-body antialiased;
   }
 
   ::-webkit-scrollbar {
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-background;
+    @apply bg-surface;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-outline-variant/40 rounded-full hover:bg-outline-variant/70 transition-colors;
+    @apply bg-outline-subtle rounded-full transition-colors;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-on-surface-muted/50;
   }
 
   :focus-visible {
@@ -75,22 +113,114 @@ html.dark {
 }
 
 @layer utilities {
-  .editorial-shadow {
-    box-shadow: 0 20px 40px rgb(10 25 47 / 0.04);
-  }
   .text-balance {
     text-wrap: balance;
   }
+  .text-pretty {
+    text-wrap: pretty;
+  }
   .skip-link {
-    @apply absolute left-4 top-4 -translate-y-20 focus:translate-y-0 bg-primary text-on-primary px-4 py-2 rounded-sm z-[100] transition-transform;
+    @apply absolute left-4 top-4 -translate-y-24 focus:translate-y-0 bg-primary text-on-primary px-4 py-2 rounded-full z-[100] transition-transform;
   }
 }
 
 /* ==========================================================================
-   Markdown body — editorial typography used by <MarkdownRenderer />
+   Hero aura — layered radial accents behind the opening section
+   ========================================================================== */
+.hero-aura {
+  background:
+    radial-gradient(circle at 85% 18%, rgb(247 80 35 / 0.09) 0%, rgb(255 255 255 / 0) 42%),
+    radial-gradient(circle at 12% 85%, rgb(19 138 64 / 0.07) 0%, rgb(255 255 255 / 0) 38%),
+    radial-gradient(circle at 72% 82%, rgb(94 71 214 / 0.07) 0%, rgb(255 255 255 / 0) 40%),
+    rgb(var(--color-surface));
+}
+
+html.dark .hero-aura {
+  background:
+    radial-gradient(circle at 85% 18%, rgb(247 80 35 / 0.14) 0%, rgb(18 17 24 / 0) 44%),
+    radial-gradient(circle at 12% 85%, rgb(19 138 64 / 0.12) 0%, rgb(18 17 24 / 0) 40%),
+    radial-gradient(circle at 72% 82%, rgb(94 71 214 / 0.14) 0%, rgb(18 17 24 / 0) 42%),
+    rgb(var(--color-surface));
+}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+@keyframes marqueeUp {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-marquee-up {
+  animation: marqueeUp 26s linear infinite;
+}
+
+.animate-marquee-up:hover,
+.animate-marquee-up.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBar 1s ease-in-out infinite;
+}
+
+.eq-bar:nth-child(2) {
+  animation-delay: 0.2s;
+  animation-duration: 0.85s;
+}
+
+.eq-bar:nth-child(3) {
+  animation-delay: 0.4s;
+  animation-duration: 1.15s;
+}
+
+@keyframes scrollCue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(8px);
+    opacity: 0.35;
+  }
+}
+
+.animate-scroll-cue {
+  animation: scrollCue 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee-up,
+  .eq-bar,
+  .animate-scroll-cue {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Markdown body — used by <MarkdownRenderer /> on article and project pages
    ========================================================================== */
 .md-body {
-  @apply text-lg leading-relaxed text-on-surface-variant;
+  @apply font-body text-[17px] leading-[28px] text-on-surface-muted;
 }
 .md-body > * + * {
   @apply mt-6;
@@ -99,22 +229,22 @@ html.dark {
 .md-body h2,
 .md-body h3,
 .md-body h4 {
-  @apply font-headline text-on-surface font-bold leading-tight mt-12 mb-4 text-balance;
+  @apply font-display text-on-surface font-semibold leading-tight tracking-[-0.3px] mt-12 mb-4 text-balance;
 }
 .md-body h1 {
-  @apply text-4xl md:text-5xl;
+  @apply text-[32px] lg:text-[40px];
 }
 .md-body h2 {
-  @apply text-3xl md:text-4xl;
+  @apply text-[26px] lg:text-[32px];
 }
 .md-body h3 {
-  @apply text-2xl;
+  @apply text-[22px];
 }
 .md-body h4 {
-  @apply text-xl;
+  @apply text-[18px];
 }
 .md-body p {
-  @apply leading-relaxed;
+  @apply text-pretty;
 }
 .md-body strong {
   @apply text-on-surface font-semibold;
@@ -123,7 +253,7 @@ html.dark {
   @apply italic;
 }
 .md-body a {
-  @apply text-on-surface font-medium underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 transition-all;
+  @apply text-primary font-semibold underline decoration-primary/40 decoration-2 underline-offset-4 hover:decoration-primary transition-all;
 }
 .md-body ul,
 .md-body ol {
@@ -136,50 +266,49 @@ html.dark {
   @apply list-decimal;
 }
 .md-body li::marker {
-  @apply text-on-surface-variant;
+  @apply text-primary;
 }
 .md-body li > ul,
 .md-body li > ol {
   @apply mt-2;
 }
 .md-body blockquote {
-  @apply border-l-4 border-primary pl-6 italic font-headline text-xl text-on-surface;
+  @apply rounded-2xl bg-surface-subtle border border-outline-subtle p-6 not-italic font-headline text-[18px] leading-[26px] font-semibold text-on-surface;
 }
 .md-body hr {
-  @apply border-0 border-t border-outline-variant/40 my-12;
+  @apply border-0 border-t border-outline-subtle my-12;
 }
 .md-body code {
-  @apply font-mono text-[0.9em] bg-surface-container-high text-on-surface px-1.5 py-0.5 rounded;
+  @apply font-label text-[0.88em] bg-surface-subtle border border-outline-subtle text-on-surface px-1.5 py-0.5 rounded-md;
 }
 .md-body pre {
-  @apply bg-surface-container-highest border border-outline-variant/30 rounded-sm p-6 overflow-x-auto text-sm leading-relaxed my-8;
+  @apply font-label bg-surface-subtle border border-outline-subtle rounded-2xl p-6 overflow-x-auto text-[14px] leading-relaxed my-8;
 }
 .md-body pre code {
-  @apply bg-transparent p-0 text-[0.95em];
+  @apply bg-transparent border-0 p-0 text-[0.95em];
 }
 .md-body img {
-  @apply w-full rounded-sm border border-outline-variant/20;
+  @apply w-full rounded-2xl border border-outline-subtle;
 }
 .md-body table {
-  @apply w-full border-collapse text-sm my-8;
+  @apply w-full border-collapse text-[15px] my-8;
 }
 .md-body th,
 .md-body td {
-  @apply border border-outline-variant/40 px-4 py-2 text-left;
+  @apply border border-outline-subtle px-4 py-2 text-left;
 }
 .md-body th {
-  @apply bg-surface-container-high font-semibold text-on-surface;
+  @apply bg-surface-subtle font-semibold text-on-surface;
 }
 
-/* Highlight.js — editorial palette that works in light and dark.
-   Base tokens map into CSS vars so the theme toggles automatically. */
+/* Highlight.js — mapped onto the token palette so it follows the theme. */
 .hljs {
   color: rgb(var(--color-on-surface));
   background: transparent;
 }
 .hljs-comment,
 .hljs-quote {
-  color: rgb(var(--color-on-surface-variant));
+  color: rgb(var(--color-on-surface-muted));
   font-style: italic;
 }
 .hljs-keyword,
@@ -197,7 +326,7 @@ html.dark {
 .hljs-template-variable,
 .hljs-symbol,
 .hljs-bullet {
-  color: rgb(var(--color-on-surface));
+  color: rgb(var(--color-on-secondary-soft));
 }
 .hljs-number,
 .hljs-literal,
@@ -205,12 +334,12 @@ html.dark {
 .hljs-built_in,
 .hljs-builtin-name,
 .hljs-params {
-  color: rgb(var(--color-on-secondary-container));
+  color: rgb(var(--color-on-tertiary-soft));
 }
 .hljs-meta,
 .hljs-deletion,
 .hljs-addition,
 .hljs-selector-attr,
 .hljs-selector-pseudo {
-  color: rgb(var(--color-on-surface-variant));
+  color: rgb(var(--color-on-surface-muted));
 }

@@ -334,7 +334,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 5,
       publishedAt: '2025-02-10',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/complexity/1200/600',
+      coverImage: '/images/articles/complexidade.webp',
       body: ptCustoComplexidade,
     },
     {
@@ -347,7 +347,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 8,
       publishedAt: '2025-01-18',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/tests/1200/600',
+      coverImage: '/images/articles/testes-integracao.webp',
       body: ptTestes,
     },
     {
@@ -360,7 +360,6 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 6,
       publishedAt: '2024-12-05',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/career/1200/600',
       body: ptDecisoes,
     },
     {
@@ -372,7 +371,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 9,
       publishedAt: '2025-03-01',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/outbox/1200/600',
+      coverImage: '/images/articles/outbox-pattern.webp',
       body: ptOutbox,
     },
   ],
@@ -386,7 +385,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 5,
       publishedAt: '2025-02-10',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/complexity/1200/600',
+      coverImage: '/images/articles/complexidade.webp',
       body: enCustoComplexidade,
     },
     {
@@ -398,7 +397,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 8,
       publishedAt: '2025-01-18',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/tests/1200/600',
+      coverImage: '/images/articles/testes-integracao.webp',
       body: enTestes,
     },
     {
@@ -410,7 +409,6 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 6,
       publishedAt: '2024-12-05',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/career/1200/600',
       body: enDecisoes,
     },
     {
@@ -422,7 +420,7 @@ export const articlesData: LocalizedArticles = {
       readTimeMinutes: 9,
       publishedAt: '2025-03-01',
       author: 'Danilo Fernando',
-      coverImage: 'https://picsum.photos/seed/outbox/1200/600',
+      coverImage: '/images/articles/outbox-pattern.webp',
       body: enOutbox,
     },
   ],
