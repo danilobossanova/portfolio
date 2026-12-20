@@ -15,7 +15,11 @@ export interface SiteProfile {
   readonly headline: string
   readonly manifesto: readonly string[]
   readonly contactIntro: string
+  /** Retrato do hero. */
   readonly avatar?: string
+  /** Retrato da seção Manifesto. */
   readonly manifestoImage?: string
+  /** Retrato da seção Ferramental. */
+  readonly toolkitImage?: string
   readonly social: readonly SocialLink[]
 }

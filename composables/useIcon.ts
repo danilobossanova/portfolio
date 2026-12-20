@@ -21,6 +21,8 @@ import {
   FileText,
   Layout,
   Brain,
+  PanelsTopLeft,
+  Share2,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -57,10 +59,33 @@ const ICON_MAP: Record<string, Component> = {
   Layout,
   FileText,
   Brain,
+  // Nomes lucide que o CMS usa hoje no catálogo de ícones
+  PanelsTopLeft,
+  Share2,
+}
+
+/**
+ * O CMS guarda o ícone no slug kebab-case do lucide (`panels-top-left`,
+ * `share-2`, `file-text`), enquanto os seeds estáticos usam o nome do
+ * componente em PascalCase (`PanelsTopLeft`). Normalizamos para PascalCase
+ * para que as duas origens caiam na mesma chave do mapa.
+ *
+ * `share-2` -> `Share2`: o dígito vira sufixo direto, sem capitalizar.
+ * Slugs de uma palavra só (`brain`) também passam por aqui — sem isso eles
+ * nunca bateriam com `Brain` e cairiam todos no ícone de fallback.
+ */
+function normalizarNomeIcone(name: string): string {
+  return name
+    .split('-')
+    .map((parte) =>
+      /^\d+$/.test(parte) ? parte : parte.charAt(0).toUpperCase() + parte.slice(1),
+    )
+    .join('')
 }
 
 /** Resolve an icon name (pure string in the domain) to a concrete Vue component. */
-export const useIcon = (name: string): Component => ICON_MAP[name] ?? Layers
+export const useIcon = (name: string): Component =>
+  ICON_MAP[name] ?? ICON_MAP[normalizarNomeIcone(name)] ?? Layers
 
 /**
  * Icon for a toolkit stack, keyed by the stack's domain id. Falls back to a

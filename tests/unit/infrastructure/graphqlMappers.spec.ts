@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import {
   extrairBlocosHome,
+  resolverUrlMidia,
   mapearArtigo,
   mapearAtitude,
   mapearGrupoFerramenta,
@@ -24,8 +25,12 @@ import type {
   ResumoArtigoDto,
   ResumoProjetoDto,
   SecaoContatoDto,
+  SecaoHeroDto,
   SecaoManifestoDto,
 } from '@core/infrastructure/graphql/dto'
+
+/** Base do CMS usada nos testes — mídia relativa resolve contra ela. */
+const BASE = 'https://cms.test'
 
 describe('quebrarManifestoEmParagrafos', () => {
   it('divide HTML multi-<p> em array de textos sem tags', () => {
@@ -77,7 +82,7 @@ describe('mapearResumoArtigo', () => {
   }
 
   it('usa primeira tag como category e recorta data ISO', () => {
-    const article = mapearResumoArtigo(dto, 'Danilo Fernando')
+    const article = mapearResumoArtigo(BASE, dto, 'Danilo Fernando')
     expect(article.slug).toBe('meu-artigo')
     expect(article.title).toBe('Meu artigo')
     expect(article.excerpt).toBe('Resumo curto.')
@@ -91,6 +96,7 @@ describe('mapearResumoArtigo', () => {
 
   it('tolera ausencia de capa e publicadoEm', () => {
     const article = mapearResumoArtigo(
+      BASE,
       { ...dto, midiaCapa: null, publicadoEm: null, tags: [] },
       '',
     )
@@ -117,7 +123,7 @@ describe('mapearArtigo', () => {
       midiaCapa: null,
       tags: [],
     }
-    const a = mapearArtigo(dto, 'Autor')
+    const a = mapearArtigo(BASE, dto, 'Autor')
     expect(a.body).toBe('<p>corpo</p>')
     expect(a.publishedAt).toBe('2026-01-01')
   })
@@ -138,7 +144,7 @@ describe('mapearResumoProjeto / mapearProjeto', () => {
   }
 
   it('mapeia resumo ignorando context/solution/result', () => {
-    const p = mapearResumoProjeto(resumoDto)
+    const p = mapearResumoProjeto(BASE, resumoDto)
     expect(p.slug).toBe('caso')
     expect(p.context).toBe('')
     expect(p.solution).toBe('')
@@ -168,7 +174,7 @@ describe('mapearResumoProjeto / mapearProjeto', () => {
       midiaDocumentacao: null,
       tags: [],
     }
-    const p = mapearProjeto(dto)
+    const p = mapearProjeto(BASE, dto)
     expect(p.context).toBe('<p>ctx</p>')
     expect(p.solution).toBe('<p>sol</p>')
     expect(p.result).toBe('<p>res</p>')
@@ -271,7 +277,17 @@ describe('mapearSiteProfile', () => {
       ],
     }
 
-    const profile = mapearSiteProfile(config, manifesto, contato)
+    const hero: SecaoHeroDto = {
+      titulo: null,
+      subtitulo: null,
+      ctaPrimarioRotulo: null,
+      ctaPrimarioUrl: null,
+      ctaSecundarioRotulo: null,
+      ctaSecundarioUrl: null,
+      imagem: { url: '/midia/hero.webp', textoAlternativo: 'Retrato' },
+    }
+
+    const profile = mapearSiteProfile(BASE, config, hero, manifesto, contato)
     expect(profile.brandName).toBe('Danilo')
     expect(profile.fullName).toBe('Danilo Fernando')
     expect(profile.headline).toBe('Software bem construido.')
@@ -280,8 +296,9 @@ describe('mapearSiteProfile', () => {
       'Segundo paragrafo.',
     ])
     expect(profile.contactIntro).toBe('Me chame no LinkedIn.')
-    expect(profile.avatar).toBe('/avatar.webp')
-    expect(profile.manifestoImage).toBe('/manifesto.webp')
+    // O retrato vem de hero.imagem, nao de configuracaoSite.avatar.
+    expect(profile.avatar).toBe('https://cms.test/midia/hero.webp')
+    expect(profile.manifestoImage).toBe('https://cms.test/manifesto.webp')
     expect(profile.social).toEqual([
       {
         kind: 'linkedin',
@@ -289,6 +306,116 @@ describe('mapearSiteProfile', () => {
         href: 'https://linkedin.com/in/x',
       },
     ])
+  })
+})
+
+describe('resolverUrlMidia', () => {
+  it('resolve URL relativa do CMS contra a base', () => {
+    expect(
+      resolverUrlMidia(BASE, { url: '/midia/2026/04/foto.webp' }),
+    ).toBe('https://cms.test/midia/2026/04/foto.webp')
+  })
+
+  it('acrescenta a barra quando a URL nao comeca com uma', () => {
+    expect(resolverUrlMidia(BASE, { url: 'midia/foto.webp' })).toBe(
+      'https://cms.test/midia/foto.webp',
+    )
+  })
+
+  it('ignora barra final sobrando na base', () => {
+    expect(
+      resolverUrlMidia('https://cms.test/', { url: '/midia/foto.webp' }),
+    ).toBe('https://cms.test/midia/foto.webp')
+  })
+
+  it('preserva URLs ja absolutas (CDN futuro)', () => {
+    expect(
+      resolverUrlMidia(BASE, { url: 'https://cdn.exemplo.com/foto.webp' }),
+    ).toBe('https://cdn.exemplo.com/foto.webp')
+    expect(resolverUrlMidia(BASE, { url: '//cdn.exemplo.com/f.webp' })).toBe(
+      '//cdn.exemplo.com/f.webp',
+    )
+    expect(resolverUrlMidia(BASE, { url: 'data:image/webp;base64,AA' })).toBe(
+      'data:image/webp;base64,AA',
+    )
+  })
+
+  it('devolve undefined para midia ausente ou vazia', () => {
+    expect(resolverUrlMidia(BASE, null)).toBeUndefined()
+    expect(resolverUrlMidia(BASE, undefined)).toBeUndefined()
+    expect(resolverUrlMidia(BASE, { url: '' })).toBeUndefined()
+  })
+})
+
+describe('mapearSiteProfile — origem do retrato', () => {
+  const config: ConfiguracaoSiteDto = {
+    idioma: 'PT_BR',
+    nomeSite: 'Danilo',
+    nomeCompleto: 'Danilo Fernando',
+    headline: null,
+    metaDescricao: null,
+    googleAnalyticsId: null,
+    avatar: null,
+    ogImagem: null,
+  }
+  const heroSemImagem: SecaoHeroDto = {
+    titulo: null,
+    subtitulo: null,
+    ctaPrimarioRotulo: null,
+    ctaPrimarioUrl: null,
+    ctaSecundarioRotulo: null,
+    ctaSecundarioUrl: null,
+    imagem: null,
+  }
+  const manifesto: SecaoManifestoDto = {
+    titulo: null,
+    corpoHtml: '',
+    imagem: null,
+  }
+  const contato: SecaoContatoDto = { titulo: null, corpoHtml: '', links: [] }
+
+  it('prefere hero.imagem ao avatar da configuracao', () => {
+    const profile = mapearSiteProfile(
+      BASE,
+      { ...config, avatar: { url: '/marca.webp' } },
+      { ...heroSemImagem, imagem: { url: '/retrato.webp' } },
+      manifesto,
+      contato,
+    )
+    expect(profile.avatar).toBe('https://cms.test/retrato.webp')
+  })
+
+  it('cai no avatar da configuracao quando o hero nao tem imagem', () => {
+    const profile = mapearSiteProfile(
+      BASE,
+      { ...config, avatar: { url: '/marca.webp' } },
+      heroSemImagem,
+      manifesto,
+      contato,
+    )
+    expect(profile.avatar).toBe('https://cms.test/marca.webp')
+  })
+
+  it('deixa avatar indefinido quando nenhuma das duas existe', () => {
+    const profile = mapearSiteProfile(
+      BASE,
+      config,
+      heroSemImagem,
+      manifesto,
+      contato,
+    )
+    expect(profile.avatar).toBeUndefined()
+  })
+
+  it('deixa toolkitImage indefinido — o CMS nao modela essa imagem', () => {
+    const profile = mapearSiteProfile(
+      BASE,
+      config,
+      heroSemImagem,
+      manifesto,
+      contato,
+    )
+    expect(profile.toolkitImage).toBeUndefined()
   })
 })
 

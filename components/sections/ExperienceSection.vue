@@ -4,6 +4,7 @@ import { useI18n } from '#imports'
 
 const { t } = useI18n()
 const { data: stacks } = useExperience()
+const { data: profile } = useSiteProfile()
 const { toneAtWithNeutral, SOFT_TONE } = useAccent()
 
 /*
@@ -25,11 +26,6 @@ const tools = computed(() =>
 )
 
 const isPaused = ref(false)
-
-// Decorative asset for this section. It lives outside SiteProfile because the
-// CMS does not model a toolkit image yet; when it does, it moves into the
-// domain like `avatar` and `manifestoImage`.
-const TOOLKIT_IMAGE = '/images/profile/danilo-ferramental.webp'
 </script>
 
 <template>
@@ -39,7 +35,10 @@ const TOOLKIT_IMAGE = '/images/profile/danilo-ferramental.webp'
   >
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6 flex flex-col gap-6">
+        <div
+          class="flex flex-col gap-6"
+          :class="profile?.toolkitImage ? 'lg:col-span-6' : 'lg:col-span-12'"
+        >
           <div class="flex flex-col gap-3">
             <div class="flex items-center justify-between gap-4">
               <span class="font-headline text-[18px] font-semibold text-primary">
@@ -123,9 +122,9 @@ const TOOLKIT_IMAGE = '/images/profile/danilo-ferramental.webp'
           </div>
         </div>
 
-        <div class="lg:col-span-6 flex justify-center">
+        <div v-if="profile?.toolkitImage" class="lg:col-span-6 flex justify-center">
           <img
-            :src="TOOLKIT_IMAGE"
+            :src="profile.toolkitImage"
             :alt="t('sections.experience.title')"
             width="1200"
             height="896"

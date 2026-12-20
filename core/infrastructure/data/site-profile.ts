@@ -17,6 +17,7 @@ export const siteProfileData: LocalizedProfile = {
       'Estou sempre aberto a novas oportunidades profissionais, troca de experiências técnicas ou discussões sobre arquitetura e desenvolvimento de software.',
     avatar: '/images/profile/danilo-hero.webp',
     manifestoImage: '/images/profile/danilo_manifesto.webp',
+    toolkitImage: '/images/profile/danilo-ferramental.webp',
     social: [
       { kind: 'email', label: 'E-mail', href: 'mailto:danilo.bossanova@hotmail.com' },
       { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/danilo-fernando-dev/' },
@@ -36,6 +37,7 @@ export const siteProfileData: LocalizedProfile = {
       "I'm always open to new professional opportunities, technical exchange, or conversations about architecture and software engineering.",
     avatar: '/images/profile/danilo-hero.webp',
     manifestoImage: '/images/profile/danilo_manifesto.webp',
+    toolkitImage: '/images/profile/danilo-ferramental.webp',
     social: [
       { kind: 'email', label: 'Email', href: 'mailto:danilo.bossanova@hotmail.com' },
       { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/danilo-fernando-dev/' },
