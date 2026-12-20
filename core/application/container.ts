@@ -8,6 +8,7 @@
 import type { ProjectRepository } from '@core/domain/repositories/ProjectRepository'
 import type { ArticleRepository } from '@core/domain/repositories/ArticleRepository'
 import type { SiteContentRepository } from '@core/domain/repositories/SiteContentRepository'
+import type { ActivityRepository } from '@core/domain/repositories/ActivityRepository'
 
 import { ListProjects } from './usecases/projects/ListProjects'
 import { GetProjectBySlug } from './usecases/projects/GetProjectBySlug'
@@ -18,10 +19,12 @@ import { GetSiteProfile } from './usecases/site/GetSiteProfile'
 import { GetPrinciples } from './usecases/site/GetPrinciples'
 import { GetExperience } from './usecases/site/GetExperience'
 import { GetAttitudes } from './usecases/site/GetAttitudes'
+import { GetActivitySnapshot } from './usecases/activity/GetActivitySnapshot'
 
 import { StaticProjectRepository } from '@core/infrastructure/repositories/static/StaticProjectRepository'
 import { StaticArticleRepository } from '@core/infrastructure/repositories/static/StaticArticleRepository'
 import { StaticSiteContentRepository } from '@core/infrastructure/repositories/static/StaticSiteContentRepository'
+import { StaticActivityRepository } from '@core/infrastructure/repositories/static/StaticActivityRepository'
 import { HttpProjectRepository } from '@core/infrastructure/repositories/http/HttpProjectRepository'
 import { HttpArticleRepository } from '@core/infrastructure/repositories/http/HttpArticleRepository'
 import { HttpSiteContentRepository } from '@core/infrastructure/repositories/http/HttpSiteContentRepository'
@@ -50,6 +53,8 @@ export interface AppContainer {
   getPrinciples: GetPrinciples
   getExperience: GetExperience
   getAttitudes: GetAttitudes
+  // activity
+  getActivitySnapshot: GetActivitySnapshot
 }
 
 export function buildContainer(config: ContainerConfig): AppContainer {
@@ -65,6 +70,12 @@ export function buildContainer(config: ContainerConfig): AppContainer {
     ? new HttpSiteContentRepository(config.apiBaseUrl)
     : new StaticSiteContentRepository()
 
+  // Activity is always served from the static seed: the CMS does not model
+  // WakaTime / GitHub / Spotify yet. When it does, add the HTTP adapter and
+  // branch on `config.useHttpRepositories` like the repositories above —
+  // no use case, composable or component has to change.
+  const activityRepo: ActivityRepository = new StaticActivityRepository()
+
   return {
     listProjects: new ListProjects(projectRepo),
     getProjectBySlug: new GetProjectBySlug(projectRepo),
@@ -75,5 +86,6 @@ export function buildContainer(config: ContainerConfig): AppContainer {
     getPrinciples: new GetPrinciples(siteRepo),
     getExperience: new GetExperience(siteRepo),
     getAttitudes: new GetAttitudes(siteRepo),
+    getActivitySnapshot: new GetActivitySnapshot(activityRepo),
   }
 }
