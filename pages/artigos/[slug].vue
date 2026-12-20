@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from 'lucide-vue-next'
 import { useI18n, useLocalePath } from '#imports'
-import MarkdownRenderer from '~/components/common/MarkdownRenderer.vue'
+import RichTextRenderer from '~/components/common/RichTextRenderer.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -90,7 +90,7 @@ useHead({
     </div>
 
     <div class="max-w-3xl mx-auto px-6 lg:px-10 py-16 lg:py-20">
-      <MarkdownRenderer :source="article.body" />
+      <RichTextRenderer :html="article.body" />
 
       <div
         v-if="article.tags.length"

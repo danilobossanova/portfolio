@@ -219,86 +219,105 @@ html.dark .hero-aura {
 /* ==========================================================================
    Markdown body — used by <MarkdownRenderer /> on article and project pages
    ========================================================================== */
-.md-body {
+.rich-text {
   @apply font-body text-[17px] leading-[28px] text-on-surface-muted;
 }
-.md-body > * + * {
+.rich-text > * + * {
   @apply mt-6;
 }
-.md-body h1,
-.md-body h2,
-.md-body h3,
-.md-body h4 {
+.rich-text h1,
+.rich-text h2,
+.rich-text h3,
+.rich-text h4 {
   @apply font-display text-on-surface font-semibold leading-tight tracking-[-0.3px] mt-12 mb-4 text-balance;
 }
-.md-body h1 {
+.rich-text h1 {
   @apply text-[32px] lg:text-[40px];
 }
-.md-body h2 {
+.rich-text h2 {
   @apply text-[26px] lg:text-[32px];
 }
-.md-body h3 {
+.rich-text h3 {
   @apply text-[22px];
 }
-.md-body h4 {
+.rich-text h4 {
   @apply text-[18px];
 }
-.md-body p {
+.rich-text p {
   @apply text-pretty;
 }
-.md-body strong {
+.rich-text strong {
   @apply text-on-surface font-semibold;
 }
-.md-body em {
+.rich-text em {
   @apply italic;
 }
-.md-body a {
+.rich-text a {
   @apply text-primary font-semibold underline decoration-primary/40 decoration-2 underline-offset-4 hover:decoration-primary transition-all;
 }
-.md-body ul,
-.md-body ol {
+.rich-text ul,
+.rich-text ol {
   @apply pl-6 space-y-2;
 }
-.md-body ul {
+.rich-text ul {
   @apply list-disc;
 }
-.md-body ol {
+.rich-text ol {
   @apply list-decimal;
 }
-.md-body li::marker {
+.rich-text li::marker {
   @apply text-primary;
 }
-.md-body li > ul,
-.md-body li > ol {
+.rich-text li > ul,
+.rich-text li > ol {
   @apply mt-2;
 }
-.md-body blockquote {
+.rich-text blockquote {
   @apply rounded-2xl bg-surface-subtle border border-outline-subtle p-6 not-italic font-headline text-[18px] leading-[26px] font-semibold text-on-surface;
 }
-.md-body hr {
+.rich-text hr {
   @apply border-0 border-t border-outline-subtle my-12;
 }
-.md-body code {
+.rich-text code {
   @apply font-label text-[0.88em] bg-surface-subtle border border-outline-subtle text-on-surface px-1.5 py-0.5 rounded-md;
 }
-.md-body pre {
+.rich-text pre {
   @apply font-label bg-surface-subtle border border-outline-subtle rounded-2xl p-6 overflow-x-auto text-[14px] leading-relaxed my-8;
 }
-.md-body pre code {
+.rich-text pre code {
   @apply bg-transparent border-0 p-0 text-[0.95em];
 }
-.md-body img {
+.rich-text img {
   @apply w-full rounded-2xl border border-outline-subtle;
 }
-.md-body table {
+.rich-text table {
   @apply w-full border-collapse text-[15px] my-8;
 }
-.md-body th,
-.md-body td {
+.rich-text th,
+.rich-text td {
   @apply border border-outline-subtle px-4 py-2 text-left;
 }
-.md-body th {
+.rich-text th {
   @apply bg-surface-subtle font-semibold text-on-surface;
+}
+
+/*
+  Variante compacta, para texto longo dentro de card (os blocos de
+  contexto / solucao / resultado do case). So reduz escala e ritmo; as regras
+  de elemento acima continuam valendo. Declarada depois de `.rich-text` de
+  proposito: mesma especificidade, quem vem por ultimo vence.
+*/
+.rich-text--sm {
+  @apply text-[15px] leading-[24px];
+}
+.rich-text--sm > * + * {
+  @apply mt-3;
+}
+.rich-text--sm h1,
+.rich-text--sm h2,
+.rich-text--sm h3,
+.rich-text--sm h4 {
+  @apply text-[17px] mt-6 mb-2;
 }
 
 /* Highlight.js — mapped onto the token palette so it follows the theme. */

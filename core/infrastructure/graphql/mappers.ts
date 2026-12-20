@@ -139,6 +139,14 @@ export function mapearResumoArtigo(
   }
 }
 
+/**
+ * Versão completa do artigo (`artigoPorSlug`).
+ *
+ * `conteudoHtml` entra direto em `Article.body`: o contrato do domínio para
+ * texto longo é HTML, e é o CMS que sanitiza na escrita. Este é o ponto de
+ * confiança — se um dia o corpo puder vir de fonte não confiável, é aqui que
+ * entra o DOMPurify, não no componente que renderiza.
+ */
 export function mapearArtigo(
   baseUrl: string,
   dto: ArtigoDto,
@@ -191,6 +199,11 @@ export function mapearProjeto(baseUrl: string, dto: ProjetoDto): Project {
     stack: dto.stack,
     coverImage: urlCapa(baseUrl, dto.midiaCapa),
     publishedAt: dataIso(dto.atualizadoEm),
+    /**
+     * O schema do CMS não modela um corpo longo para projetos — só os três
+     * blocos acima. A página de detalhe trata a ausência e mostra apenas os
+     * cards de contexto/solução/resultado.
+     */
     body: undefined,
     metrics,
   }

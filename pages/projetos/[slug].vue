@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from 'lucide-vue-next'
 import { useI18n, useLocalePath } from '#imports'
-import MarkdownRenderer from '~/components/common/MarkdownRenderer.vue'
+import RichTextRenderer from '~/components/common/RichTextRenderer.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -105,9 +105,7 @@ const narrative = computed(() => [
           >
             {{ block.label }}
           </h2>
-          <p class="font-body text-[15px] leading-[24px] text-on-surface-muted text-pretty">
-            {{ block.body }}
-          </p>
+          <RichTextRenderer :html="block.body" size="sm" />
         </article>
       </div>
     </section>
@@ -142,7 +140,7 @@ const narrative = computed(() => [
       >
         {{ t('sections.projects.caseDetail') }}
       </h2>
-      <MarkdownRenderer :source="project.body" />
+      <RichTextRenderer :html="project.body" />
     </div>
 
     <section class="max-w-5xl mx-auto px-6 lg:px-10 py-16 lg:py-20">

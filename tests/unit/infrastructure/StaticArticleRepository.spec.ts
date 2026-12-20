@@ -59,4 +59,29 @@ describe('StaticArticleRepository', () => {
   it('returns empty array for empty search', async () => {
     expect(await repo.search('', 'pt-BR')).toEqual([])
   })
+  it('returns the body as HTML, not markdown', async () => {
+    // The domain contract for long text is sanitised HTML. The seed is
+    // markdown, so the adapter converts on the way out.
+    const article = await repo.findBySlug('outbox-pattern-na-pratica', 'pt-BR')
+    expect(article).not.toBeNull()
+    expect(article!.body).toContain('<p>')
+    expect(article!.body).not.toContain('## ')
+  })
+
+  it('converts the body on list and search too, not only on detail', async () => {
+    const listed = await repo.list('pt-BR')
+    expect(listed.every((a) => !a.body.includes('## '))).toBe(true)
+    const found = await repo.search('arquitetura', 'pt-BR')
+    expect(found.every((a) => !a.body.includes('## '))).toBe(true)
+  })
+
+  it('searches the raw markdown, so HTML tag names never match', async () => {
+    // The filter runs before conversion on purpose. Against the rendered
+    // HTML, 'blockquote' would match every article that has a quote --
+    // a tag name is markup, not content.
+    expect(await repo.search('blockquote', 'pt-BR')).toHaveLength(0)
+    // The body itself is still searchable: this phrase lives only there.
+    const found = await repo.search('juros compostos', 'pt-BR')
+    expect(found.map((a) => a.slug)).toContain('custo-real-da-complexidade')
+  })
 })

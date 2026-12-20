@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config'
+import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
+  // Necessário para montar SFCs nos testes de componente.
+  plugins: [vue()],
   test: {
     environment: 'happy-dom',
     globals: true,
