@@ -28,6 +28,9 @@ import { StaticActivityRepository } from '@core/infrastructure/repositories/stat
 import { HttpProjectRepository } from '@core/infrastructure/repositories/http/HttpProjectRepository'
 import { HttpArticleRepository } from '@core/infrastructure/repositories/http/HttpArticleRepository'
 import { HttpSiteContentRepository } from '@core/infrastructure/repositories/http/HttpSiteContentRepository'
+import { FallbackProjectRepository } from '@core/infrastructure/repositories/fallback/FallbackProjectRepository'
+import { FallbackArticleRepository } from '@core/infrastructure/repositories/fallback/FallbackArticleRepository'
+import { FallbackSiteContentRepository } from '@core/infrastructure/repositories/fallback/FallbackSiteContentRepository'
 
 export interface ContainerConfig {
   readonly useHttpRepositories: boolean
@@ -58,17 +61,34 @@ export interface AppContainer {
 }
 
 export function buildContainer(config: ContainerConfig): AppContainer {
+  /**
+   * Os seeds estáticos são sempre instanciados: no modo HTTP eles deixam de
+   * ser a fonte e viram a rede de segurança. Instanciar custa nada — são
+   * objetos sobre dados já em memória — e é o que mantém o `npm run generate`
+   * de pé quando o CMS está fora. Ver `fallback/withFallback.ts` para o que
+   * aciona (e o que não aciona) a queda, e para o aviso que vai ao log.
+   */
+  const staticProjects = new StaticProjectRepository()
+  const staticArticles = new StaticArticleRepository()
+  const staticSite = new StaticSiteContentRepository()
+
   const projectRepo: ProjectRepository = config.useHttpRepositories
-    ? new HttpProjectRepository(config.apiBaseUrl)
-    : new StaticProjectRepository()
+    ? new FallbackProjectRepository(new HttpProjectRepository(config.apiBaseUrl), staticProjects)
+    : staticProjects
 
   const articleRepo: ArticleRepository = config.useHttpRepositories
-    ? new HttpArticleRepository(config.apiBaseUrl, config.authorName ?? '')
-    : new StaticArticleRepository()
+    ? new FallbackArticleRepository(
+        new HttpArticleRepository(config.apiBaseUrl, config.authorName ?? ''),
+        staticArticles,
+      )
+    : staticArticles
 
   const siteRepo: SiteContentRepository = config.useHttpRepositories
-    ? new HttpSiteContentRepository(config.apiBaseUrl)
-    : new StaticSiteContentRepository()
+    ? new FallbackSiteContentRepository(
+        new HttpSiteContentRepository(config.apiBaseUrl),
+        staticSite,
+      )
+    : staticSite
 
   // Activity is always served from the static seed: the CMS does not model
   // WakaTime / GitHub / Spotify yet. When it does, add the HTTP adapter and

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { buildContainer } from '@core/application/container'
 import { ListProjects } from '@core/application/usecases/projects/ListProjects'
 import { SearchArticles } from '@core/application/usecases/articles/SearchArticles'
@@ -29,5 +29,29 @@ describe('buildContainer', () => {
 
     const articles = await container.searchArticles.execute('complexidade', 'pt-BR')
     expect(articles.length).toBeGreaterThanOrEqual(1)
+  })
+  it('serves the seed when the CMS is unreachable in HTTP mode', async () => {
+    // `fetch` recusando e o CMS fora do ar, sem abrir socket de verdade: o
+    // erro atravessa o cliente GraphQL, o adapter HTTP e o decorador, entao
+    // isso prova a composicao inteira e nao so o decorador isolado. Sem ela,
+    // o generate quebraria e nao sairia release nenhuma.
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNREFUSED')))
+
+    const container = buildContainer({
+      useHttpRepositories: true,
+      apiBaseUrl: 'https://cms.example.invalid',
+    })
+
+    const projects = await container.listProjects.execute('pt-BR')
+    expect(projects.length).toBeGreaterThan(0)
+
+    const profile = await container.getSiteProfile.execute('pt-BR')
+    expect(profile.fullName).toBeTruthy()
+
+    expect(String(avisos.mock.calls[0]?.[0])).toContain('FALLBACK')
+
+    vi.unstubAllGlobals()
+    avisos.mockRestore()
   })
 })
