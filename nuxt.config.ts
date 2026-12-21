@@ -13,16 +13,24 @@ export default defineNuxtConfig({
   // SSG — gera HTML estático em `.output/public/`
   ssr: true,
   /**
-   * Sem `preset: 'static'` de propósito. `npm run generate` já liga o
-   * prerender (o CLI passa `_generate`), então a chave era redundante — e
-   * desde que o `nuxt` 3.21 passou a trazer o `@nuxt/cli` 4.x, o npm hasteia
-   * um `@nuxt/schema` 4.x para a raiz do `node_modules`. O runtime carrega a
-   * 3.21 aninhada em `nuxt/`, mas a tsconfig gerada aponta para a da raiz,
-   * então o `vue-tsc` passou a reprovar `nitro.preset`, que o Nuxt 4 não tem
-   * mais no mesmo lugar. Build conferido: mesmas 50 rotas e as mesmas 24
-   * páginas, agora com `200.html` e `404.html` que antes não saíam.
+   * `preset: 'static'` precisa ficar: o Cloudflare Pages roda `npm run
+   * build`, e sem ele o `nuxt build` gera um build de servidor em vez do
+   * estático -- foi o que derrubou o deploy quando tentei remover a chave.
+   *
+   * O `@ts-expect-error` existe porque o `nuxt` 3.21 passou a trazer o
+   * `@nuxt/cli` 4.x, que depende de `@nuxt/schema` ^4. O npm hasteia essa
+   * cópia para a raiz do `node_modules` enquanto o runtime carrega a 3.21
+   * aninhada em `nuxt/`, e a tsconfig gerada aponta para a da raiz. Ou
+   * seja: o type-check lê o schema do Nuxt 4 e reprova config legítima de
+   * Nuxt 3. Tentei redirecionar o path pela `typescript.tsConfig`; o Nuxt
+   * sobrescreve `paths` depois do merge e não pegou.
+   *
+   * Quando as duas versões convergirem, o próprio `@ts-expect-error` avisa:
+   * sem erro para suprimir, ele vira erro e a linha sai daqui.
    */
   nitro: {
+    // @ts-expect-error schema do Nuxt 4 resolvido por engano; ver acima
+    preset: 'static',
     prerender: {
       crawlLinks: true,
       routes: ['/', '/projetos', '/artigos', '/busca', '/contato'],
