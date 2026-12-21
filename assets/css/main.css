@@ -214,6 +214,22 @@ html.dark .hero-aura {
   .animate-scroll-cue {
     animation: none !important;
   }
+  /*
+   * Parar a animação do Ferramental não basta: o contêiner tem altura fixa
+   * e `overflow-hidden`, então sem o movimento só as três primeiras das
+   * doze ferramentas apareciam — e as outras nove não dava para alcançar
+   * nem rolando, nem pelo teclado. O botão de retomar também não resolvia,
+   * porque o `animation: none !important` acima ganha dele.
+   *
+   * Aqui o carrossel vira lista rolável e a cópia (que só existe para o
+   * loop emendar) sai de cena, senão a lista repetiria tudo duas vezes.
+   */
+  .marquee-viewport {
+    overflow-y: auto;
+  }
+  .marquee-clone {
+    display: none;
+  }
 }
 
 /* ==========================================================================
