@@ -108,12 +108,14 @@ export default defineNuxtConfig({
       { code: 'pt-BR', language: 'pt-BR', name: 'Português', file: 'pt-BR.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
     ],
-    // v9: langDir is relative to restructureDir (default 'i18n/').
+    /*
+     * `langDir` is relative to `restructureDir` (default 'i18n/').
+     *
+     * Não há `lazy` aqui: a v10 removeu a opção porque o carregamento
+     * sob demanda passou a ser o comportamento único quando os locales
+     * declaram `file`. Reintroduzi-la quebra o type-check.
+     */
     langDir: 'locales',
-    lazy: true,
-    bundle: {
-      optimizeTranslationDirective: false,
-    },
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'i18n_redirected',
