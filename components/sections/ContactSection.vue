@@ -79,8 +79,16 @@ const submit = () => {
     ...(form.phone.trim() ? [`${t('sections.contact.phone')}: ${form.phone.trim()}`] : []),
   ]
 
+  /*
+   * O endereço vem do CMS. Se alguém cadastrar `contato@dominio?cc=outro@x`,
+   * o `?` dele se junta à query que montamos aqui e o cliente de email
+   * honra o `cc` — a mensagem do visitante sai com cópia para terceiro.
+   * Cortar na primeira `?` fecha isso; assunto e corpo já vão escapados.
+   */
+  const destinatario = emailAddress.value.split('?')[0]
+
   window.location.href =
-    `mailto:${emailAddress.value}` +
+    `mailto:${encodeURIComponent(destinatario)}` +
     `?subject=${encodeURIComponent(subject)}` +
     `&body=${encodeURIComponent(bodyLines.join('\n'))}`
 }
@@ -90,10 +98,7 @@ const fieldClass =
 </script>
 
 <template>
-  <section
-    id="contato"
-    class="bg-surface-subtle border-y border-outline-subtle py-20 lg:py-24"
-  >
+  <section id="contato" class="bg-surface-subtle border-y border-outline-subtle py-20 lg:py-24">
     <div class="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col gap-14">
       <SectionHeader
         v-if="!hideHeader"
@@ -194,7 +199,9 @@ const fieldClass =
               />
             </div>
             <div>
-              <label for="contact-subject" class="sr-only">{{ t('sections.contact.subject') }}</label>
+              <label for="contact-subject" class="sr-only">{{
+                t('sections.contact.subject')
+              }}</label>
               <input
                 id="contact-subject"
                 v-model="form.subject"
@@ -205,7 +212,9 @@ const fieldClass =
               />
             </div>
             <div class="sm:col-span-2">
-              <label for="contact-message" class="sr-only">{{ t('sections.contact.message') }}</label>
+              <label for="contact-message" class="sr-only">{{
+                t('sections.contact.message')
+              }}</label>
               <textarea
                 id="contact-message"
                 v-model="form.message"

@@ -32,6 +32,8 @@ import type {
   SecaoManifestoDto,
   TagDto,
 } from './dto'
+import { urlDeLinkSegura, urlDeMidiaSegura } from '../content/safeUrl'
+import { sanitizarHtml } from '../content/sanitizeHtml'
 
 // -------------------------------------------------------------------------
 // Utilidades internas
@@ -56,19 +58,24 @@ export function resolverUrlMidia(
 ): string | undefined {
   const url = midia?.url
   if (!url) return undefined
-  if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:')) return url
+  /**
+   * Esquema primeiro, resolução depois. Invertido, um `javascript:...` não
+   * casaria com o teste de absoluta e seria tratado como caminho relativo,
+   * saindo daqui prefixado com a base — inofensivo por acidente, não por
+   * projeto. O CMS é confiável por contrato, não por garantia.
+   */
+  const segura = urlDeMidiaSegura(url)
+  if (!segura) return undefined
+  if (/^(https?:)?\/\//i.test(segura) || segura.startsWith('data:')) return segura
   const base = baseUrl.replace(/\/$/, '')
-  return `${base}${url.startsWith('/') ? '' : '/'}${url}`
+  return `${base}${segura.startsWith('/') ? '' : '/'}${segura}`
 }
 
 function urlCapa(baseUrl: string, midia: MidiaDto | null | undefined): string {
   return resolverUrlMidia(baseUrl, midia) ?? ''
 }
 
-function urlCapaOpt(
-  baseUrl: string,
-  midia: MidiaDto | null | undefined,
-): string | undefined {
+function urlCapaOpt(baseUrl: string, midia: MidiaDto | null | undefined): string | undefined {
   return resolverUrlMidia(baseUrl, midia)
 }
 
@@ -120,11 +127,7 @@ export function mapearKindSocial(icone: string | null): SocialLink['kind'] {
  * - `author`: não vem do CMS; o consumidor pode sobrescrever a partir
  *   do SiteProfile.
  */
-export function mapearResumoArtigo(
-  baseUrl: string,
-  dto: ResumoArtigoDto,
-  author: string,
-): Article {
+export function mapearResumoArtigo(baseUrl: string, dto: ResumoArtigoDto, author: string): Article {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -147,11 +150,7 @@ export function mapearResumoArtigo(
  * confiança — se um dia o corpo puder vir de fonte não confiável, é aqui que
  * entra o DOMPurify, não no componente que renderiza.
  */
-export function mapearArtigo(
-  baseUrl: string,
-  dto: ArtigoDto,
-  author: string,
-): Article {
+export function mapearArtigo(baseUrl: string, dto: ArtigoDto, author: string): Article {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -161,15 +160,12 @@ export function mapearArtigo(
     readTimeMinutes: dto.minutosLeitura,
     publishedAt: dataIso(dto.publicadoEm),
     coverImage: urlCapaOpt(baseUrl, dto.midiaCapa),
-    body: dto.conteudoHtml,
+    body: sanitizarHtml(dto.conteudoHtml),
     author,
   }
 }
 
-export function mapearResumoProjeto(
-  baseUrl: string,
-  dto: ResumoProjetoDto,
-): Project {
+export function mapearResumoProjeto(baseUrl: string, dto: ResumoProjetoDto): Project {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -185,17 +181,18 @@ export function mapearResumoProjeto(
 }
 
 export function mapearProjeto(baseUrl: string, dto: ProjetoDto): Project {
-  const metrics: readonly ProjectMetric[] = dto.destaques.map(
-    (d: DestaqueProjetoDto) => ({ label: d.rotulo, value: d.valor }),
-  )
+  const metrics: readonly ProjectMetric[] = dto.destaques.map((d: DestaqueProjetoDto) => ({
+    label: d.rotulo,
+    value: d.valor,
+  }))
   return {
     slug: dto.slug,
     title: dto.titulo,
     summary: dto.resumo,
     tags: mapearTags(dto.tags),
-    context: dto.contextoHtml,
-    solution: dto.solucaoHtml,
-    result: dto.resultadoHtml,
+    context: sanitizarHtml(dto.contextoHtml),
+    solution: sanitizarHtml(dto.solucaoHtml),
+    result: sanitizarHtml(dto.resultadoHtml),
     stack: dto.stack,
     coverImage: urlCapa(baseUrl, dto.midiaCapa),
     publishedAt: dataIso(dto.atualizadoEm),
@@ -241,11 +238,19 @@ export function mapearGrupoFerramenta(dto: GrupoFerramentaDto): ExperienceStack 
   }
 }
 
-function mapearLinkSocial(dto: LinkContatoDto): SocialLink {
+/**
+ * Converte um link de contato do CMS, ou devolve `undefined` quando a URL
+ * cadastrada não é segura para `href` — o template joga esse valor direto
+ * num `<a>`, então um `javascript:` ali viraria XSS armazenado no HTML
+ * estático. Link descartado some da página; link válido não muda.
+ */
+function mapearLinkSocial(dto: LinkContatoDto): SocialLink | undefined {
+  const href = urlDeLinkSegura(dto.url)
+  if (!href) return undefined
   return {
     kind: mapearKindSocial(dto.icone),
     label: dto.rotulo,
-    href: dto.url,
+    href,
   }
 }
 
@@ -281,7 +286,9 @@ export function mapearSiteProfile(
      * a seção trata a ausência.
      */
     toolkitImage: undefined,
-    social: contato.links.map(mapearLinkSocial),
+    social: contato.links
+      .map(mapearLinkSocial)
+      .filter((link): link is SocialLink => link !== undefined),
   }
 }
 

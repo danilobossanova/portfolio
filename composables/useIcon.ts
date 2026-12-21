@@ -77,15 +77,25 @@ const ICON_MAP: Record<string, Component> = {
 function normalizarNomeIcone(name: string): string {
   return name
     .split('-')
-    .map((parte) =>
-      /^\d+$/.test(parte) ? parte : parte.charAt(0).toUpperCase() + parte.slice(1),
-    )
+    .map((parte) => (/^\d+$/.test(parte) ? parte : parte.charAt(0).toUpperCase() + parte.slice(1)))
     .join('')
+}
+
+/**
+ * Busca própria do objeto, não herdada.
+ *
+ * `ICON_MAP[name]` com um objeto literal também enxerga o prototype: um
+ * ícone chamado `constructor` ou `toString` cadastrado no CMS devolveria uma
+ * função em vez de `undefined`, e o `<component :is>` tentaria renderizá-la
+ * como componente funcional. Nunca é o ícone que se queria; é só estrago.
+ */
+function doMapa(mapa: Record<string, Component>, chave: string): Component | undefined {
+  return Object.prototype.hasOwnProperty.call(mapa, chave) ? mapa[chave] : undefined
 }
 
 /** Resolve an icon name (pure string in the domain) to a concrete Vue component. */
 export const useIcon = (name: string): Component =>
-  ICON_MAP[name] ?? ICON_MAP[normalizarNomeIcone(name)] ?? Layers
+  doMapa(ICON_MAP, name) ?? doMapa(ICON_MAP, normalizarNomeIcone(name)) ?? Layers
 
 /**
  * Icon for a toolkit stack, keyed by the stack's domain id. Falls back to a
@@ -98,4 +108,5 @@ const STACK_ICON_MAP: Record<string, Component> = {
   'frontend-other': Globe,
 }
 
-export const useStackIcon = (stackId: string): Component => STACK_ICON_MAP[stackId] ?? Network
+export const useStackIcon = (stackId: string): Component =>
+  doMapa(STACK_ICON_MAP, stackId) ?? Network

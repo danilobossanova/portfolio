@@ -35,10 +35,7 @@ const BASE = 'https://cms.test'
 describe('quebrarManifestoEmParagrafos', () => {
   it('divide HTML multi-<p> em array de textos sem tags', () => {
     const html = '<p>Primeiro <strong>texto</strong></p><p>Segundo bloco.</p>'
-    expect(quebrarManifestoEmParagrafos(html)).toEqual([
-      'Primeiro texto',
-      'Segundo bloco.',
-    ])
+    expect(quebrarManifestoEmParagrafos(html)).toEqual(['Primeiro texto', 'Segundo bloco.'])
   })
 
   it('retorna array vazio para string vazia', () => {
@@ -291,10 +288,7 @@ describe('mapearSiteProfile', () => {
     expect(profile.brandName).toBe('Danilo')
     expect(profile.fullName).toBe('Danilo Fernando')
     expect(profile.headline).toBe('Software bem construido.')
-    expect(profile.manifesto).toEqual([
-      'Primeiro paragrafo.',
-      'Segundo paragrafo.',
-    ])
+    expect(profile.manifesto).toEqual(['Primeiro paragrafo.', 'Segundo paragrafo.'])
     expect(profile.contactIntro).toBe('Me chame no LinkedIn.')
     // O retrato vem de hero.imagem, nao de configuracaoSite.avatar.
     expect(profile.avatar).toBe('https://cms.test/midia/hero.webp')
@@ -311,9 +305,9 @@ describe('mapearSiteProfile', () => {
 
 describe('resolverUrlMidia', () => {
   it('resolve URL relativa do CMS contra a base', () => {
-    expect(
-      resolverUrlMidia(BASE, { url: '/midia/2026/04/foto.webp' }),
-    ).toBe('https://cms.test/midia/2026/04/foto.webp')
+    expect(resolverUrlMidia(BASE, { url: '/midia/2026/04/foto.webp' })).toBe(
+      'https://cms.test/midia/2026/04/foto.webp',
+    )
   })
 
   it('acrescenta a barra quando a URL nao comeca com uma', () => {
@@ -323,15 +317,15 @@ describe('resolverUrlMidia', () => {
   })
 
   it('ignora barra final sobrando na base', () => {
-    expect(
-      resolverUrlMidia('https://cms.test/', { url: '/midia/foto.webp' }),
-    ).toBe('https://cms.test/midia/foto.webp')
+    expect(resolverUrlMidia('https://cms.test/', { url: '/midia/foto.webp' })).toBe(
+      'https://cms.test/midia/foto.webp',
+    )
   })
 
   it('preserva URLs ja absolutas (CDN futuro)', () => {
-    expect(
-      resolverUrlMidia(BASE, { url: 'https://cdn.exemplo.com/foto.webp' }),
-    ).toBe('https://cdn.exemplo.com/foto.webp')
+    expect(resolverUrlMidia(BASE, { url: 'https://cdn.exemplo.com/foto.webp' })).toBe(
+      'https://cdn.exemplo.com/foto.webp',
+    )
     expect(resolverUrlMidia(BASE, { url: '//cdn.exemplo.com/f.webp' })).toBe(
       '//cdn.exemplo.com/f.webp',
     )
@@ -397,24 +391,12 @@ describe('mapearSiteProfile — origem do retrato', () => {
   })
 
   it('deixa avatar indefinido quando nenhuma das duas existe', () => {
-    const profile = mapearSiteProfile(
-      BASE,
-      config,
-      heroSemImagem,
-      manifesto,
-      contato,
-    )
+    const profile = mapearSiteProfile(BASE, config, heroSemImagem, manifesto, contato)
     expect(profile.avatar).toBeUndefined()
   })
 
   it('deixa toolkitImage indefinido — o CMS nao modela essa imagem', () => {
-    const profile = mapearSiteProfile(
-      BASE,
-      config,
-      heroSemImagem,
-      manifesto,
-      contato,
-    )
+    const profile = mapearSiteProfile(BASE, config, heroSemImagem, manifesto, contato)
     expect(profile.toolkitImage).toBeUndefined()
   })
 })
@@ -433,9 +415,7 @@ describe('extrairBlocosHome', () => {
         imagem: null,
       },
       manifesto: { titulo: null, corpoHtml: '', imagem: null },
-      principios: [
-        { id: '1', titulo: 't', corpo: 'c', icone: null, ordemExibicao: 0 },
-      ],
+      principios: [{ id: '1', titulo: 't', corpo: 'c', icone: null, ordemExibicao: 0 }],
       gruposFerramenta: [
         {
           id: '2',
@@ -444,9 +424,7 @@ describe('extrairBlocosHome', () => {
           itens: [],
         },
       ],
-      atitudes: [
-        { id: '3', texto: 'a', icone: null, ordemExibicao: 0 },
-      ],
+      atitudes: [{ id: '3', texto: 'a', icone: null, ordemExibicao: 0 }],
       escrita: {
         titulo: null,
         textoIntroducao: null,
@@ -460,5 +438,112 @@ describe('extrairBlocosHome', () => {
     expect(blocos.principios).toHaveLength(1)
     expect(blocos.atitudes).toHaveLength(1)
     expect(blocos.experiencia).toHaveLength(1)
+  })
+})
+describe('mappers — defesa contra conteúdo malicioso do CMS', () => {
+  const config: ConfiguracaoSiteDto = {
+    idioma: 'PT_BR',
+    nomeSite: 'Danilo',
+    nomeCompleto: 'Danilo Fernando',
+    headline: null,
+    metaDescricao: null,
+    googleAnalyticsId: null,
+    avatar: null,
+    ogImagem: null,
+  }
+  const hero: SecaoHeroDto = {
+    titulo: null,
+    subtitulo: null,
+    ctaPrimarioRotulo: null,
+    ctaPrimarioUrl: null,
+    ctaSecundarioRotulo: null,
+    ctaSecundarioUrl: null,
+    imagem: null,
+  }
+  const manifesto: SecaoManifestoDto = {
+    titulo: null,
+    corpoHtml: '<p>manifesto</p>',
+    imagem: null,
+  }
+
+  it('descarta link social com javascript: e mantem os validos', () => {
+    // O template joga href direto num <a>. Um javascript: cadastrado no
+    // CMS viraria XSS assado no HTML estatico, servido a todo visitante.
+    const contato: SecaoContatoDto = {
+      titulo: null,
+      corpoHtml: '<p>fale comigo</p>',
+      links: [
+        {
+          id: '1',
+          rotulo: 'GitHub',
+          url: 'https://github.com/x',
+          icone: 'github',
+          ordemExibicao: 1,
+        },
+        {
+          id: '2',
+          rotulo: 'Malicioso',
+          url: 'javascript:alert(document.cookie)',
+          icone: null,
+          ordemExibicao: 2,
+        },
+      ],
+    }
+    const perfil = mapearSiteProfile(BASE, config, hero, manifesto, contato)
+    expect(perfil.social).toHaveLength(1)
+    expect(perfil.social[0]?.href).toBe('https://github.com/x')
+  })
+
+  it('limpa o corpo do artigo antes de virar entidade', () => {
+    const dto: ArtigoDto = {
+      id: '1',
+      slug: 'a',
+      titulo: 'A',
+      resumo: 'r',
+      conteudoHtml: '<p>legitimo</p><script>alert(1)</script><img src=x onerror="alert(2)">',
+      minutosLeitura: 3,
+      publicadoEm: '2026-01-01T00:00:00Z',
+      atualizadoEm: '2026-01-02T00:00:00Z',
+      seoTitulo: null,
+      seoDescricao: null,
+      midiaCapa: null,
+      tags: [],
+    }
+    const artigo = mapearArtigo(BASE, dto, 'Danilo Fernando')
+    expect(artigo.body).toContain('legitimo')
+    expect(artigo.body).not.toContain('script')
+    expect(artigo.body).not.toContain('onerror')
+  })
+
+  it('limpa os blocos de narrativa do projeto', () => {
+    const dto: ProjetoDto = {
+      id: '10',
+      slug: 'caso',
+      titulo: 'Caso',
+      resumo: 'Resumo',
+      categoria: null,
+      contextoHtml: '<p>ctx</p><script>alert(1)</script>',
+      solucaoHtml: '<p onclick="alert(2)">sol</p>',
+      resultadoHtml: '<iframe src="https://evil.test"></iframe><p>res</p>',
+      stack: [],
+      destaques: [],
+      atualizadoEm: '2026-01-02T00:00:00Z',
+      midiaCapa: null,
+      midiaDocumentacao: null,
+      tags: [],
+    }
+    const projeto = mapearProjeto(BASE, dto)
+    expect(projeto.context).not.toContain('script')
+    expect(projeto.solution).not.toContain('onclick')
+    expect(projeto.result).not.toContain('iframe')
+    expect(projeto.result).toContain('res')
+  })
+
+  it('recusa midia com esquema perigoso', () => {
+    expect(resolverUrlMidia(BASE, { url: 'javascript:alert(1)' })).toBeUndefined()
+    expect(resolverUrlMidia(BASE, { url: 'data:text/html,<script>x</script>' })).toBeUndefined()
+    expect(resolverUrlMidia(BASE, { url: 'https://cdn.test/x.webp' })).toBe(
+      'https://cdn.test/x.webp',
+    )
   })
 })

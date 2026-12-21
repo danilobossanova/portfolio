@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
+import { sanitizarHtml } from './sanitizeHtml'
 
 /**
  * Conversão markdown → HTML na fronteira da infraestrutura.
@@ -73,7 +74,13 @@ export function renderizarMarkdown(source: string): string {
   if (!source) return ''
   const emCache = cache.get(source)
   if (emCache !== undefined) return emCache
-  const html = md.render(source)
+  /**
+   * `html: false` já escapa HTML cru dentro do markdown, então o sanitizador
+   * aqui é redundante — hoje. É de propósito: ele garante o contrato de
+   * saída mesmo que alguém ligue `html: true` um dia, e deixa as duas
+   * origens (seed e CMS) passando exatamente pelo mesmo funil.
+   */
+  const html = sanitizarHtml(md.render(source))
   cache.set(source, html)
   return html
 }
