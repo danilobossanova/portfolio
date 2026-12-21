@@ -45,7 +45,7 @@ import { sanitizarHtml } from '../content/sanitizeHtml'
  *
  * Só vale para o caminho HTTP: o seed estático já carrega o seu retrato.
  */
-export const RETRATO_DE_RESERVA = '/images/profile/danilo-stack-3.webp'
+export const RETRATO_DE_RESERVA = '/images/profile/danilo-hero.webp'
 
 /**
  * Imagem de reserva do Ferramental, servida do próprio site.

@@ -7,18 +7,6 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: profile } = useSiteProfile()
 
-/**
- * Badges de tecnologia desligados por ora.
- *
- * As fotos de retrato em uso já trazem os ícones desenhados na própria
- * imagem, então o componente duplicava cada um deles na tela — dois
- * "Spring AI" lado a lado, dois "Java", e assim por diante.
- *
- * O componente continua montado e importado de propósito: quando chegar um
- * retrato sem os ícones desenhados, basta trocar esta constante para `true`
- * e os badges voltam exatamente como estavam.
- */
-const MOSTRAR_BADGES = false
 </script>
 
 <template>
@@ -81,15 +69,15 @@ const MOSTRAR_BADGES = false
                 v-if="profile?.avatar"
                 :src="profile.avatar"
                 :alt="profile.fullName"
-                width="896"
-                height="1200"
+                width="1086"
+                height="1448"
                 fetchpriority="high"
                 decoding="async"
                 class="w-full h-full object-cover object-top mix-blend-multiply dark:mix-blend-normal"
               />
             </div>
 
-            <TechBadges v-if="MOSTRAR_BADGES" />
+            <TechBadges />
           </div>
         </div>
       </div>

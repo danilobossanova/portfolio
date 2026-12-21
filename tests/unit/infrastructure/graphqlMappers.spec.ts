@@ -397,7 +397,7 @@ describe('mapearSiteProfile — origem do retrato', () => {
     // fallback (so erro aciona), entao sem isto o hero ficava sem foto.
     const profile = mapearSiteProfile(BASE, config, heroSemImagem, manifesto, contato)
     expect(profile.avatar).toBe(RETRATO_DE_RESERVA)
-    expect(profile.avatar).toBe('/images/profile/danilo-stack-3.webp')
+    expect(profile.avatar).toBe('/images/profile/danilo-hero.webp')
   })
 
   it('nao usa a reserva quando o CMS manda o retrato', () => {
