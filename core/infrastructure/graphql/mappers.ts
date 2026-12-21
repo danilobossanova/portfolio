@@ -35,6 +35,18 @@ import type {
 import { urlDeLinkSegura, urlDeMidiaSegura } from '../content/safeUrl'
 import { sanitizarHtml } from '../content/sanitizeHtml'
 
+/**
+ * Retrato de reserva, servido do próprio site.
+ *
+ * O CMS pode responder certinho e mesmo assim não trazer `hero.imagem` --
+ * resposta vazia é resposta válida, então os decoradores de `fallback/` não
+ * entram (eles só reagem a erro). Sem isto o `v-if` do HeroSection escondia
+ * o `<img>` e o hero ficava com um buraco no lugar da foto.
+ *
+ * Só vale para o caminho HTTP: o seed estático já carrega o seu retrato.
+ */
+export const RETRATO_DE_RESERVA = '/images/profile/danilo-stack-3.webp'
+
 // -------------------------------------------------------------------------
 // Utilidades internas
 // -------------------------------------------------------------------------
@@ -278,7 +290,8 @@ export function mapearSiteProfile(
     headline: config.headline ?? '',
     manifesto: quebrarManifestoEmParagrafos(manifesto.corpoHtml),
     contactIntro: quebrarManifestoEmParagrafos(contato.corpoHtml).join(' ') || '',
-    avatar: urlCapaOpt(baseUrl, hero.imagem) ?? urlCapaOpt(baseUrl, config.avatar),
+    avatar:
+      urlCapaOpt(baseUrl, hero.imagem) ?? urlCapaOpt(baseUrl, config.avatar) ?? RETRATO_DE_RESERVA,
     manifestoImage: urlCapaOpt(baseUrl, manifesto.imagem),
     /**
      * O schema do CMS não modela a imagem do Ferramental — só `hero.imagem`
