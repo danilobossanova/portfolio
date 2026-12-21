@@ -41,18 +41,18 @@
     "@types/node": "^22.9.0",
     "@types/sanitize-html": "^2.16.2",
     "@vitejs/plugin-vue": "^5.1.4",
-    "@vue/test-utils": "^2.4.6",
-    "eslint": "^9.14.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-vue": "^9.30.0",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
     "happy-dom": "^21.0.4",
-    "prettier": "^3.3.3",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.14",
-    "typescript": "^5.6.3",
+    "typescript": "^7.1.2",
     "typescript-eslint": "^8.58.2",
     "vitest": "^5.1.2",
     "vue-eslint-parser": "^10.4.0",
-    "vue-tsc": "^2.1.10"
+    "vue-tsc": "^3.4.3"
   },
   "overrides": {
     "tar": "^8.1.12"
