@@ -67,7 +67,7 @@ const isPaused = ref(false)
           </div>
 
           <div
-            class="relative h-80 overflow-hidden"
+            class="marquee-viewport relative h-80 overflow-hidden"
             role="list"
             :aria-label="t('sections.experience.carouselAria')"
           >
@@ -90,6 +90,7 @@ const isPaused = ref(false)
                 v-for="pass in 2"
                 :key="pass"
                 class="flex flex-col gap-3 pb-3"
+                :class="pass === 2 ? 'marquee-clone' : undefined"
                 :aria-hidden="pass === 2 ? 'true' : undefined"
               >
                 <div
