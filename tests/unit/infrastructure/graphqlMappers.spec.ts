@@ -14,6 +14,7 @@ import {
   mapearSiteProfile,
   quebrarManifestoEmParagrafos,
   RETRATO_DE_RESERVA,
+  FERRAMENTAL_DE_RESERVA,
 } from '@core/infrastructure/graphql/mappers'
 import type {
   ArtigoDto,
@@ -410,9 +411,10 @@ describe('mapearSiteProfile — origem do retrato', () => {
     expect(profile.avatar).toBe('https://cms.test/midia/retrato.webp')
   })
 
-  it('deixa toolkitImage indefinido — o CMS nao modela essa imagem', () => {
+  it('serve a imagem local do Ferramental — o CMS nao modela esse campo', () => {
     const profile = mapearSiteProfile(BASE, config, heroSemImagem, manifesto, contato)
-    expect(profile.toolkitImage).toBeUndefined()
+    expect(profile.toolkitImage).toBe(FERRAMENTAL_DE_RESERVA)
+    expect(profile.toolkitImage).toBe('/images/profile/danilo-ferramental.webp')
   })
 })
 
