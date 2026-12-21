@@ -23,28 +23,35 @@ useHead({ title: t('pages.search.title') })
 <template>
   <div>
     <PageHeader :eyebrow="t('nav.search')" :title="t('pages.search.title')" />
-    <section class="max-w-5xl mx-auto px-6 md:px-8 pb-24 md:pb-32 space-y-10">
+
+    <section class="max-w-5xl mx-auto px-6 lg:px-10 py-16 lg:py-20 flex flex-col gap-10">
       <SearchBar v-model="term" :placeholder="t('pages.search.placeholder')" />
 
-      <div v-if="term.length < 2" class="text-on-surface-variant">
+      <p v-if="term.length < 2" class="font-body text-on-surface-muted">
         {{ t('pages.search.prompt') }}
-      </div>
-      <div v-else-if="pending" class="text-on-surface-variant opacity-60">…</div>
+      </p>
+
+      <p v-else-if="pending" class="font-body text-on-surface-muted" role="status">…</p>
+
       <template v-else>
-        <div
-          class="text-xs uppercase tracking-widest text-on-secondary-container"
+        <p
+          class="font-headline text-[15px] font-semibold text-primary"
+          role="status"
+          aria-live="polite"
         >
           {{ t('pages.search.resultsCount', { count: results?.length ?? 0 }, results?.length ?? 0) }}
-        </div>
+        </p>
+
         <div
           v-if="results && results.length"
-          class="grid grid-cols-1 md:grid-cols-2 gap-8"
+          class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch"
         >
           <ArticleCard v-for="article in results" :key="article.slug" :article="article" />
         </div>
-        <div v-else class="text-on-surface-variant">
+
+        <p v-else class="font-body text-on-surface-muted">
           {{ t('pages.search.empty', { query: term }) }}
-        </div>
+        </p>
       </template>
     </section>
   </div>

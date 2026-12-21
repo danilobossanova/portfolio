@@ -42,7 +42,9 @@ export class HttpSiteContentRepository implements SiteContentRepository {
   async getProfile(locale: string): Promise<SiteProfile> {
     const { paginaInicial, configuracaoSite } = await this.carregar(locale)
     return mapearSiteProfile(
+      this.baseUrl,
       configuracaoSite,
+      paginaInicial.hero,
       paginaInicial.manifesto,
       paginaInicial.contato,
     )

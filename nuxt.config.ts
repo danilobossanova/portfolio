@@ -10,10 +10,19 @@ export default defineNuxtConfig({
     '@core': fileURLToPath(new URL('./core', import.meta.url)),
   },
 
-  // SSG — gera HTML estático em `dist/`
+  // SSG — gera HTML estático em `.output/public/`
   ssr: true,
+  /**
+   * Sem `preset: 'static'` de propósito. `npm run generate` já liga o
+   * prerender (o CLI passa `_generate`), então a chave era redundante — e
+   * desde que o `nuxt` 3.21 passou a trazer o `@nuxt/cli` 4.x, o npm hasteia
+   * um `@nuxt/schema` 4.x para a raiz do `node_modules`. O runtime carrega a
+   * 3.21 aninhada em `nuxt/`, mas a tsconfig gerada aponta para a da raiz,
+   * então o `vue-tsc` passou a reprovar `nitro.preset`, que o Nuxt 4 não tem
+   * mais no mesmo lugar. Build conferido: mesmas 50 rotas e as mesmas 24
+   * páginas, agora com `200.html` e `404.html` que antes não saíam.
+   */
   nitro: {
-    preset: 'static',
     prerender: {
       crawlLinks: true,
       routes: ['/', '/projetos', '/artigos', '/busca', '/contato'],
@@ -37,13 +46,10 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] },
-      {
-        name: 'Newsreader',
-        provider: 'google',
-        weights: [400, 700],
-        styles: ['normal', 'italic'],
-      },
+      // Jost drives both `font-display` and `font-headline`.
+      { name: 'Jost', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Open Sans', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600] },
     ],
     defaults: {
       weights: [400],
@@ -71,14 +77,14 @@ export default defineNuxtConfig({
           content:
             'Portfólio do Engenheiro de Software Senior — arquitetura, sistemas distribuídos, APIs e integrações confiáveis.',
         },
-        { name: 'theme-color', content: '#171717' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#121118', media: '(prefers-color-scheme: dark)' },
         // Open Graph
         { property: 'og:type', content: 'website' },
         { property: 'og:title', content: 'Portfólio — Engenheiro de Software Senior' },
         {
           property: 'og:description',
-          content:
-            'Arquitetura limpa, integrações confiáveis e software construído para durar.',
+          content: 'Arquitetura limpa, integrações confiáveis e software construído para durar.',
         },
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },

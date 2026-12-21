@@ -28,9 +28,12 @@ import type {
   ResumoArtigoDto,
   ResumoProjetoDto,
   SecaoContatoDto,
+  SecaoHeroDto,
   SecaoManifestoDto,
   TagDto,
 } from './dto'
+import { urlDeLinkSegura, urlDeMidiaSegura } from '../content/safeUrl'
+import { sanitizarHtml } from '../content/sanitizeHtml'
 
 // -------------------------------------------------------------------------
 // Utilidades internas
@@ -40,12 +43,40 @@ function mapearTags(tags: readonly TagDto[]): readonly string[] {
   return tags.map((t) => t.nome)
 }
 
-function urlCapa(midia: MidiaDto | null | undefined): string {
-  return midia?.url ?? ''
+/**
+ * O CMS devolve URL de mídia relativa à sua própria origem
+ * (`/midia/2026/04/arquivo.webp`). Servida como está, o browser resolveria
+ * contra a origem do *site*, não a do CMS, e a imagem quebraria. Por isso
+ * toda mídia passa por aqui com a base do CMS.
+ *
+ * URLs já absolutas (http/https, protocol-relative ou data:) passam intactas,
+ * para o dia em que o CMS servir mídia de um CDN.
+ */
+export function resolverUrlMidia(
+  baseUrl: string,
+  midia: MidiaDto | null | undefined,
+): string | undefined {
+  const url = midia?.url
+  if (!url) return undefined
+  /**
+   * Esquema primeiro, resolução depois. Invertido, um `javascript:...` não
+   * casaria com o teste de absoluta e seria tratado como caminho relativo,
+   * saindo daqui prefixado com a base — inofensivo por acidente, não por
+   * projeto. O CMS é confiável por contrato, não por garantia.
+   */
+  const segura = urlDeMidiaSegura(url)
+  if (!segura) return undefined
+  if (/^(https?:)?\/\//i.test(segura) || segura.startsWith('data:')) return segura
+  const base = baseUrl.replace(/\/$/, '')
+  return `${base}${segura.startsWith('/') ? '' : '/'}${segura}`
 }
 
-function urlCapaOpt(midia: MidiaDto | null | undefined): string | undefined {
-  return midia?.url ?? undefined
+function urlCapa(baseUrl: string, midia: MidiaDto | null | undefined): string {
+  return resolverUrlMidia(baseUrl, midia) ?? ''
+}
+
+function urlCapaOpt(baseUrl: string, midia: MidiaDto | null | undefined): string | undefined {
+  return resolverUrlMidia(baseUrl, midia)
 }
 
 /** Recorta `2026-04-19T12:34:56Z` para `2026-04-19`. */
@@ -96,7 +127,7 @@ export function mapearKindSocial(icone: string | null): SocialLink['kind'] {
  * - `author`: não vem do CMS; o consumidor pode sobrescrever a partir
  *   do SiteProfile.
  */
-export function mapearResumoArtigo(dto: ResumoArtigoDto, author: string): Article {
+export function mapearResumoArtigo(baseUrl: string, dto: ResumoArtigoDto, author: string): Article {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -105,13 +136,21 @@ export function mapearResumoArtigo(dto: ResumoArtigoDto, author: string): Articl
     tags: mapearTags(dto.tags),
     readTimeMinutes: dto.minutosLeitura,
     publishedAt: dataIso(dto.publicadoEm),
-    coverImage: urlCapaOpt(dto.midiaCapa),
+    coverImage: urlCapaOpt(baseUrl, dto.midiaCapa),
     body: '',
     author,
   }
 }
 
-export function mapearArtigo(dto: ArtigoDto, author: string): Article {
+/**
+ * Versão completa do artigo (`artigoPorSlug`).
+ *
+ * `conteudoHtml` entra direto em `Article.body`: o contrato do domínio para
+ * texto longo é HTML, e é o CMS que sanitiza na escrita. Este é o ponto de
+ * confiança — se um dia o corpo puder vir de fonte não confiável, é aqui que
+ * entra o DOMPurify, não no componente que renderiza.
+ */
+export function mapearArtigo(baseUrl: string, dto: ArtigoDto, author: string): Article {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -120,13 +159,13 @@ export function mapearArtigo(dto: ArtigoDto, author: string): Article {
     tags: mapearTags(dto.tags),
     readTimeMinutes: dto.minutosLeitura,
     publishedAt: dataIso(dto.publicadoEm),
-    coverImage: urlCapaOpt(dto.midiaCapa),
-    body: dto.conteudoHtml,
+    coverImage: urlCapaOpt(baseUrl, dto.midiaCapa),
+    body: sanitizarHtml(dto.conteudoHtml),
     author,
   }
 }
 
-export function mapearResumoProjeto(dto: ResumoProjetoDto): Project {
+export function mapearResumoProjeto(baseUrl: string, dto: ResumoProjetoDto): Project {
   return {
     slug: dto.slug,
     title: dto.titulo,
@@ -136,26 +175,32 @@ export function mapearResumoProjeto(dto: ResumoProjetoDto): Project {
     solution: '',
     result: '',
     stack: dto.stack,
-    coverImage: urlCapa(dto.midiaCapa),
+    coverImage: urlCapa(baseUrl, dto.midiaCapa),
     publishedAt: '',
   }
 }
 
-export function mapearProjeto(dto: ProjetoDto): Project {
-  const metrics: readonly ProjectMetric[] = dto.destaques.map(
-    (d: DestaqueProjetoDto) => ({ label: d.rotulo, value: d.valor }),
-  )
+export function mapearProjeto(baseUrl: string, dto: ProjetoDto): Project {
+  const metrics: readonly ProjectMetric[] = dto.destaques.map((d: DestaqueProjetoDto) => ({
+    label: d.rotulo,
+    value: d.valor,
+  }))
   return {
     slug: dto.slug,
     title: dto.titulo,
     summary: dto.resumo,
     tags: mapearTags(dto.tags),
-    context: dto.contextoHtml,
-    solution: dto.solucaoHtml,
-    result: dto.resultadoHtml,
+    context: sanitizarHtml(dto.contextoHtml),
+    solution: sanitizarHtml(dto.solucaoHtml),
+    result: sanitizarHtml(dto.resultadoHtml),
     stack: dto.stack,
-    coverImage: urlCapa(dto.midiaCapa),
+    coverImage: urlCapa(baseUrl, dto.midiaCapa),
     publishedAt: dataIso(dto.atualizadoEm),
+    /**
+     * O schema do CMS não modela um corpo longo para projetos — só os três
+     * blocos acima. A página de detalhe trata a ausência e mostra apenas os
+     * cards de contexto/solução/resultado.
+     */
     body: undefined,
     metrics,
   }
@@ -193,21 +238,37 @@ export function mapearGrupoFerramenta(dto: GrupoFerramentaDto): ExperienceStack 
   }
 }
 
-function mapearLinkSocial(dto: LinkContatoDto): SocialLink {
+/**
+ * Converte um link de contato do CMS, ou devolve `undefined` quando a URL
+ * cadastrada não é segura para `href` — o template joga esse valor direto
+ * num `<a>`, então um `javascript:` ali viraria XSS armazenado no HTML
+ * estático. Link descartado some da página; link válido não muda.
+ */
+function mapearLinkSocial(dto: LinkContatoDto): SocialLink | undefined {
+  const href = urlDeLinkSegura(dto.url)
+  if (!href) return undefined
   return {
     kind: mapearKindSocial(dto.icone),
     label: dto.rotulo,
-    href: dto.url,
+    href,
   }
 }
 
 /**
  * Monta o `SiteProfile` combinando dados do `configuracaoSite(idioma)`
- * (brand, nome, headline, avatar) com o `paginaInicial(idioma)` (manifesto,
- * imagem de manifesto, introdução de contato, links sociais).
+ * (brand, nome, headline) com o `paginaInicial(idioma)` (retrato do hero,
+ * manifesto, imagem de manifesto, introdução de contato, links sociais).
+ *
+ * Sobre o retrato: o retrato da home é `hero.imagem`, não
+ * `configuracaoSite.avatar`. O `avatar` existe no schema mas é o ícone de
+ * marca do site, e no CMS está vazio — lê-lo aqui deixava o hero sem foto
+ * mesmo com a imagem cadastrada. Mantemos `config.avatar` como fallback
+ * para não perder nada caso só ele esteja preenchido.
  */
 export function mapearSiteProfile(
+  baseUrl: string,
   config: ConfiguracaoSiteDto,
+  hero: SecaoHeroDto,
   manifesto: SecaoManifestoDto,
   contato: SecaoContatoDto,
 ): SiteProfile {
@@ -217,9 +278,17 @@ export function mapearSiteProfile(
     headline: config.headline ?? '',
     manifesto: quebrarManifestoEmParagrafos(manifesto.corpoHtml),
     contactIntro: quebrarManifestoEmParagrafos(contato.corpoHtml).join(' ') || '',
-    avatar: urlCapaOpt(config.avatar),
-    manifestoImage: urlCapaOpt(manifesto.imagem),
-    social: contato.links.map(mapearLinkSocial),
+    avatar: urlCapaOpt(baseUrl, hero.imagem) ?? urlCapaOpt(baseUrl, config.avatar),
+    manifestoImage: urlCapaOpt(baseUrl, manifesto.imagem),
+    /**
+     * O schema do CMS não modela a imagem do Ferramental — só `hero.imagem`
+     * e `manifesto.imagem` existem. Fica indefinido até o CMS ganhar o campo;
+     * a seção trata a ausência.
+     */
+    toolkitImage: undefined,
+    social: contato.links
+      .map(mapearLinkSocial)
+      .filter((link): link is SocialLink => link !== undefined),
   }
 }
 

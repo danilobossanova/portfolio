@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { useMarkdown } from '@/composables/useMarkdown'
+import { renderizarMarkdown } from '@core/infrastructure/content/markdown'
 
-describe('useMarkdown', () => {
-  const { render } = useMarkdown()
+/**
+ * Herdado de tests/unit/presentation/useMarkdown.spec.ts: o render saiu do
+ * composable para a infraestrutura, porque agora é o adapter que normaliza o
+ * markdown dos seeds para o HTML que o domínio promete. Os casos originais
+ * continuam valendo — mudou só quem chama.
+ */
+describe('renderizarMarkdown', () => {
+  const render = renderizarMarkdown
 
   it('renders an empty string for empty input', () => {
     expect(render('')).toBe('')
@@ -12,6 +18,12 @@ describe('useMarkdown', () => {
     const html = render('## Section\n\nBody text.')
     expect(html).toContain('<h2>Section</h2>')
     expect(html).toContain('<p>Body text.</p>')
+  })
+
+  it('wraps a bare sentence in a single paragraph', () => {
+    // Matches what the CMS returns for the short rich-text fields
+    // (contextoHtml and friends), so both sources line up.
+    expect(render('Uma frase simples.').trim()).toBe('<p>Uma frase simples.</p>')
   })
 
   it('renders fenced code blocks with highlight.js classes', () => {
@@ -52,5 +64,10 @@ describe('useMarkdown', () => {
     expect(html).toContain('<blockquote>')
     expect(html).toContain('<ul>')
     expect(html).toContain('<li>one</li>')
+  })
+
+  it('is idempotent — the render cache does not alter the output', () => {
+    const source = '# Title\n\nBody.'
+    expect(render(source)).toBe(render(source))
   })
 })

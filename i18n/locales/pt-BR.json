@@ -4,9 +4,15 @@
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
     "language": "Idioma",
+    "languageSelection": "Seleção de idioma",
+    "clear": "Limpar busca",
     "readMore": "Ler mais",
     "backToTop": "Voltar ao topo",
-    "allRightsReserved": "Todos os direitos reservados"
+    "skipToContent": "Pular para o conteúdo",
+    "allRightsReserved": "Todos os direitos reservados",
+    "downloadCv": "Baixar CV",
+    "talkToMe": "Falar comigo",
+    "mainNav": "Navegação principal"
   },
   "nav": {
     "home": "Início",
@@ -19,13 +25,20 @@
     "search": "Buscar"
   },
   "hero": {
+    "kicker": "Danilo Fernando — Engenheiro de Software",
+    "specialtyPrefix": "Especialista em",
+    "specialtyPrimary": "Java & Spring",
+    "specialtyMiddle": "com foco em",
+    "specialtyAccent": "Sistemas Escaláveis",
     "ctaProjects": "Ver projetos",
-    "ctaContact": "Falar comigo"
+    "ctaContact": "Falar comigo",
+    "scrollAria": "Rolar para o manifesto"
   },
   "sections": {
     "about": {
       "eyebrow": "Manifesto",
-      "title": "Tecnologia com propósito, estrutura e responsabilidade."
+      "title": "Tecnologia com propósito, estrutura e responsabilidade.",
+      "cta": "Vamos conversar"
     },
     "principles": {
       "eyebrow": "Princípios",
@@ -35,22 +48,48 @@
       "eyebrow": "Case Studies",
       "title": "Projetos e entregas com foco em problema, solução e resultado.",
       "viewAll": "Ver todos os projetos",
+      "explore": "Explorar case study",
       "context": "Contexto",
       "solution": "Solução",
       "result": "Resultado",
       "stack": "Stack",
       "metrics": "Métricas",
       "backToList": "Voltar para a lista",
-      "publishedAt": "Publicado em"
+      "publishedAt": "Publicado em",
+      "caseDetail": "O case em detalhe"
     },
     "experience": {
       "eyebrow": "Ferramental",
       "title": "Experiência construída na prática.",
-      "description": "Domínio de ferramentas que possibilitam construir soluções escaláveis e seguras."
+      "description": "Domínio de ferramentas que possibilitam construir soluções escaláveis e seguras.",
+      "pause": "Pausar carrossel",
+      "resume": "Retomar carrossel",
+      "carouselAria": "Lista rolante de ferramentas e tecnologias"
     },
     "attitude": {
       "eyebrow": "Atitude",
       "title": "Forma de atuação."
+    },
+    "activity": {
+      "eyebrow": "Em tempo real",
+      "title": "Código, ritmo e consistência.",
+      "description": "Métricas e atividades do meu ambiente de desenvolvimento integradas diretamente ao portfólio.",
+      "codingTitle": "WakaTime",
+      "codingSubtitle": "Linguagens nos últimos 7 dias",
+      "codingFooterLeft": "Fonte: WakaTime",
+      "codingFooterRight": "Atualizado diariamente",
+      "codeTitle": "GitHub",
+      "codeSubtitle": "Contribuições e repositórios recentes",
+      "codeCommits": "{count} commits/ano",
+      "codeHeatmapAria": "Mapa de contribuições recentes no GitHub",
+      "codeRecent": "Últimos 3 meses de contribuições",
+      "codeCommitsOn": "{count} commits em {date}",
+      "codeLess": "Menos",
+      "codeMore": "Mais",
+      "tracksLabel": "Ouvindo agora no Spotify",
+      "tracksNext": "Próxima faixa",
+      "tracksPlay": "Retomar",
+      "tracksPause": "Pausar"
     },
     "writing": {
       "eyebrow": "Escrita",
@@ -65,7 +104,19 @@
     },
     "contact": {
       "eyebrow": "Conexão",
-      "title": "Vamos conversar."
+      "title": "Vamos conversar.",
+      "copyEmail": "Copiar e-mail",
+      "copied": "E-mail copiado",
+      "formTitle": "Enviar uma mensagem",
+      "name": "Seu nome",
+      "email": "Seu e-mail",
+      "phone": "Seu telefone",
+      "subject": "Assunto",
+      "message": "Escreva sua mensagem aqui",
+      "submit": "Enviar mensagem",
+      "validationError": "Preencha nome, um e-mail válido e a mensagem.",
+      "mailtoNotice": "O formulário abre o seu aplicativo de e-mail com a mensagem pronta — ainda não há envio pelo servidor.",
+      "defaultSubject": "Contato via portfólio"
     }
   },
   "pages": {

@@ -4,14 +4,20 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "language": "Language",
+    "languageSelection": "Language selection",
+    "clear": "Clear search",
     "readMore": "Read more",
     "backToTop": "Back to top",
-    "allRightsReserved": "All rights reserved"
+    "skipToContent": "Skip to content",
+    "allRightsReserved": "All rights reserved",
+    "downloadCv": "Download CV",
+    "talkToMe": "Get in touch",
+    "mainNav": "Main navigation"
   },
   "nav": {
     "home": "Home",
     "about": "About",
-    "principles": "Principles",
+    "principles": "Expertise",
     "projects": "Projects",
     "experience": "Experience",
     "writing": "Writing",
@@ -19,13 +25,20 @@
     "search": "Search"
   },
   "hero": {
-    "ctaProjects": "See projects",
-    "ctaContact": "Get in touch"
+    "kicker": "Danilo Fernando — Software Engineer",
+    "specialtyPrefix": "Specialised in",
+    "specialtyPrimary": "Java & Spring",
+    "specialtyMiddle": "with a focus on",
+    "specialtyAccent": "Scalable Systems",
+    "ctaProjects": "View projects",
+    "ctaContact": "Get in touch",
+    "scrollAria": "Scroll to the manifesto"
   },
   "sections": {
     "about": {
       "eyebrow": "Manifesto",
-      "title": "Technology with purpose, structure, and accountability."
+      "title": "Technology with purpose, structure and responsibility.",
+      "cta": "Let's talk"
     },
     "principles": {
       "eyebrow": "Principles",
@@ -33,50 +46,88 @@
     },
     "projects": {
       "eyebrow": "Case Studies",
-      "title": "Projects focused on problem, solution, and result.",
+      "title": "Projects and deliveries focused on problem, solution and outcome.",
       "viewAll": "View all projects",
+      "explore": "Explore case study",
       "context": "Context",
       "solution": "Solution",
       "result": "Result",
       "stack": "Stack",
       "metrics": "Metrics",
-      "backToList": "Back to list",
-      "publishedAt": "Published on"
+      "backToList": "Back to the list",
+      "publishedAt": "Published on",
+      "caseDetail": "The case in detail"
     },
     "experience": {
-      "eyebrow": "Toolset",
+      "eyebrow": "Toolkit",
       "title": "Experience built in practice.",
-      "description": "Mastery of the tools that enable scalable, secure solutions."
+      "description": "Command of the tools that make scalable, secure solutions possible.",
+      "pause": "Pause carousel",
+      "resume": "Resume carousel",
+      "carouselAria": "Scrolling list of tools and technologies"
     },
     "attitude": {
       "eyebrow": "Attitude",
-      "title": "How I operate."
+      "title": "How I work."
+    },
+    "activity": {
+      "eyebrow": "Live",
+      "title": "Code, rhythm and consistency.",
+      "description": "Metrics and activity from my development environment, wired straight into the portfolio.",
+      "codingTitle": "WakaTime",
+      "codingSubtitle": "Languages over the last 7 days",
+      "codingFooterLeft": "Source: WakaTime",
+      "codingFooterRight": "Updated daily",
+      "codeTitle": "GitHub",
+      "codeSubtitle": "Recent contributions and repositories",
+      "codeCommits": "{count} commits/year",
+      "codeHeatmapAria": "Recent GitHub contribution heatmap",
+      "codeRecent": "Last 3 months of contributions",
+      "codeCommitsOn": "{count} commits on {date}",
+      "codeLess": "Less",
+      "codeMore": "More",
+      "tracksLabel": "Now playing on Spotify",
+      "tracksNext": "Next track",
+      "tracksPlay": "Resume",
+      "tracksPause": "Pause"
     },
     "writing": {
       "eyebrow": "Writing",
-      "title": "Writing, ideas, and lessons.",
-      "description": "Writing is how I organise technical thinking and share perspective.",
+      "title": "Writing, ideas and lessons learned.",
+      "description": "Writing is how I organise technical thinking and share perspectives.",
       "viewAll": "View all articles",
       "readArticle": "Read article",
       "readTime": "min read",
-      "backToList": "Back to list",
+      "backToList": "Back to the list",
       "publishedAt": "Published on",
       "author": "Author"
     },
     "contact": {
       "eyebrow": "Connection",
-      "title": "Let's talk."
+      "title": "Let's talk.",
+      "copyEmail": "Copy email",
+      "copied": "Email copied",
+      "formTitle": "Send a message",
+      "name": "Your name",
+      "email": "Your email",
+      "phone": "Your phone",
+      "subject": "Subject",
+      "message": "Write your message here",
+      "submit": "Send message",
+      "validationError": "Fill in your name, a valid email and the message.",
+      "mailtoNotice": "The form opens your email app with the message ready — there is no server-side delivery yet.",
+      "defaultSubject": "Portfolio enquiry"
     }
   },
   "pages": {
     "articles": {
       "title": "Articles",
-      "subtitle": "Essays, reflections, and technical notes on architecture, engineering and career.",
+      "subtitle": "Essays, reflections and technical notes on architecture, engineering and career.",
       "empty": "No articles found."
     },
     "projects": {
       "title": "Projects",
-      "subtitle": "Case studies with context, technical decisions and measured outcomes.",
+      "subtitle": "Case studies with context, technical decisions and measured outcome.",
       "empty": "No projects found."
     },
     "search": {
@@ -92,7 +143,7 @@
     },
     "notFound": {
       "title": "Page not found",
-      "description": "The content you are looking for does not exist or was moved.",
+      "description": "The content you are looking for does not exist or has been moved.",
       "home": "Back to home"
     }
   }

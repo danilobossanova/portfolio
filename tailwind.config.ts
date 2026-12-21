@@ -9,7 +9,7 @@ const withOpacity = (variable: string) => `rgb(var(${variable}) / <alpha-value>)
 
 export default <Partial<Config>>{
   darkMode: 'class',
-  // The `.dark` class is applied on <html> by @vueuse useDark() at runtime,
+  // The `.dark` class is applied on <html> at runtime by @nuxtjs/color-mode,
   // so Tailwind's content scanner never sees it. Without this safelist it
   // would tree-shake our custom .dark { --color-* } rules.
   safelist: ['dark'],
@@ -25,26 +25,48 @@ export default <Partial<Config>>{
   theme: {
     extend: {
       fontFamily: {
-        headline: ['Newsreader', 'serif'],
-        body: ['Inter', 'sans-serif'],
-        label: ['Inter', 'sans-serif'],
+        display: ['Jost', 'sans-serif'],
+        headline: ['Jost', 'sans-serif'],
+        body: ['Open Sans', 'sans-serif'],
+        label: ['JetBrains Mono', 'monospace'],
       },
       colors: {
-        background: withOpacity('--color-background'),
+        // Surfaces
         surface: withOpacity('--color-surface'),
+        'surface-subtle': withOpacity('--color-surface-subtle'),
+        'surface-card': withOpacity('--color-surface-card'),
         'on-surface': withOpacity('--color-on-surface'),
-        'on-surface-variant': withOpacity('--color-on-surface-variant'),
+        'on-surface-muted': withOpacity('--color-on-surface-muted'),
+        'outline-subtle': withOpacity('--color-outline-subtle'),
+
+        // Primary — terracotta
         primary: withOpacity('--color-primary'),
+        'primary-bright': withOpacity('--color-primary-bright'),
+        'primary-soft': withOpacity('--color-primary-soft'),
+        'on-primary-soft': withOpacity('--color-on-primary-soft'),
         'on-primary': withOpacity('--color-on-primary'),
-        'surface-container': withOpacity('--color-surface-container'),
-        'surface-container-low': withOpacity('--color-surface-container-low'),
-        'surface-container-high': withOpacity('--color-surface-container-high'),
-        'surface-container-highest': withOpacity('--color-surface-container-highest'),
-        'surface-container-lowest': withOpacity('--color-surface-container-lowest'),
-        'outline-variant': withOpacity('--color-outline-variant'),
-        'secondary-container': withOpacity('--color-secondary-container'),
-        'on-secondary-container': withOpacity('--color-on-secondary-container'),
-        'primary-container': withOpacity('--color-primary-container'),
+
+        // Secondary — green
+        secondary: withOpacity('--color-secondary'),
+        'secondary-soft': withOpacity('--color-secondary-soft'),
+        'on-secondary-soft': withOpacity('--color-on-secondary-soft'),
+
+        // Tertiary — violet
+        tertiary: withOpacity('--color-tertiary'),
+        'tertiary-soft': withOpacity('--color-tertiary-soft'),
+        'on-tertiary-soft': withOpacity('--color-on-tertiary-soft'),
+
+        // Hero brand chips
+        'badge-quarkus': withOpacity('--color-badge-quarkus'),
+        'badge-spring': withOpacity('--color-badge-spring'),
+        'badge-oracle': withOpacity('--color-badge-oracle'),
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        float: 'var(--shadow-float)',
+      },
+      maxWidth: {
+        prose: '68ch',
       },
     },
   },
