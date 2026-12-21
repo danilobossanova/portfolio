@@ -1,36 +1,45 @@
 <script setup lang="ts">
 import { useI18n } from '#imports'
+import SectionHeader from '~/components/common/SectionHeader.vue'
 
 const { t } = useI18n()
 const { data: principles } = usePrinciples()
+const { toneAt, SOFT_TONE } = useAccent()
 </script>
 
 <template>
-  <section id="especialidades" class="py-24 md:py-32 max-w-7xl mx-auto px-6 md:px-8">
-    <div class="mb-16">
-      <span
-        class="font-label text-sm uppercase tracking-widest text-on-secondary-container mb-4 block"
-      >
-        {{ t('sections.principles.eyebrow') }}
-      </span>
-      <h2 class="font-headline text-4xl md:text-5xl font-bold">
-        {{ t('sections.principles.title') }}
-      </h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <article
-        v-for="principle in principles ?? []"
-        :key="principle.id"
-        class="p-8 bg-surface-container-lowest border-b-2 border-transparent hover:border-primary transition-all duration-300 group editorial-shadow"
-      >
-        <component
-          :is="useIcon(principle.icon)"
-          class="w-10 h-10 mb-6 text-on-surface-variant group-hover:text-primary transition-colors"
-          aria-hidden="true"
-        />
-        <h3 class="font-headline text-2xl font-bold mb-4">{{ principle.title }}</h3>
-        <p class="text-on-surface-variant leading-relaxed">{{ principle.description }}</p>
-      </article>
+  <section
+    id="principios"
+    class="bg-surface-subtle border-y border-outline-subtle py-20 lg:py-24"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col gap-12">
+      <SectionHeader
+        :eyebrow="t('sections.principles.eyebrow')"
+        :title="t('sections.principles.title')"
+      />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <article
+          v-for="(principle, index) in principles ?? []"
+          :key="principle.id"
+          class="h-full p-8 rounded-2xl bg-surface-card shadow-card border border-outline-subtle flex flex-col gap-4"
+        >
+          <span
+            class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
+            :class="SOFT_TONE[toneAt(index)]"
+          >
+            <component :is="useIcon(principle.icon)" class="w-7 h-7" aria-hidden="true" />
+          </span>
+          <h3
+            class="font-headline text-[22px] leading-[30px] tracking-[-0.2px] font-semibold text-on-surface"
+          >
+            {{ principle.title }}
+          </h3>
+          <p class="font-body text-[15px] leading-[24px] text-on-surface-muted text-pretty">
+            {{ principle.description }}
+          </p>
+        </article>
+      </div>
     </div>
   </section>
 </template>

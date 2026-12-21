@@ -2,11 +2,12 @@
 import { useI18n } from '#imports'
 import HeroSection from '~/components/sections/HeroSection.vue'
 import ManifestoSection from '~/components/sections/ManifestoSection.vue'
-import PrinciplesSection from '~/components/sections/PrinciplesSection.vue'
+import WritingPreviewSection from '~/components/sections/WritingPreviewSection.vue'
 import ProjectsPreviewSection from '~/components/sections/ProjectsPreviewSection.vue'
 import ExperienceSection from '~/components/sections/ExperienceSection.vue'
+import ActivitySection from '~/components/sections/ActivitySection.vue'
+import PrinciplesSection from '~/components/sections/PrinciplesSection.vue'
 import AttitudeSection from '~/components/sections/AttitudeSection.vue'
-import WritingPreviewSection from '~/components/sections/WritingPreviewSection.vue'
 import ContactSection from '~/components/sections/ContactSection.vue'
 
 const { t } = useI18n()
@@ -17,11 +18,12 @@ useHead({ title: t('nav.home') })
   <div>
     <HeroSection />
     <ManifestoSection />
-    <PrinciplesSection />
+    <WritingPreviewSection />
     <ProjectsPreviewSection />
     <ExperienceSection />
+    <ActivitySection />
+    <PrinciplesSection />
     <AttitudeSection />
-    <WritingPreviewSection />
     <ContactSection />
   </div>
 </template>

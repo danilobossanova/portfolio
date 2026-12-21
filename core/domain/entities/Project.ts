@@ -1,6 +1,10 @@
 /**
  * Domain entity — Project (Case Study).
  * Pure TypeScript: no Vue, no Nuxt, no framework leakage.
+ *
+ * Campos de texto longo (`context`, `solution`, `result`, `body`) vêm em
+ * **HTML sanitizado**, pronto para renderizar. O domínio não carrega formato:
+ * a infraestrutura normaliza markdown (seeds) e HTML (CMS) para cá.
  */
 export interface Project {
   readonly slug: string
@@ -13,7 +17,8 @@ export interface Project {
   readonly stack: readonly string[]
   readonly coverImage: string
   readonly publishedAt: string // ISO 8601
-  readonly body?: string // rich markdown for detail page
+  /** Case completo da página de detalhe. Ausente quando não há versão longa. */
+  readonly body?: string
   readonly metrics?: readonly ProjectMetric[]
 }
 

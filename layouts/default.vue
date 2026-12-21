@@ -5,7 +5,10 @@ import SkipLink from '~/components/common/SkipLink.vue'
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col selection:bg-primary selection:text-on-primary">
+  <div
+    id="top"
+    class="min-h-screen flex flex-col bg-surface text-on-surface selection:bg-primary selection:text-on-primary"
+  >
     <SkipLink />
     <AppNavbar />
     <main id="main-content" class="flex-1">

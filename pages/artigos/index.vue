@@ -16,14 +16,19 @@ useHead({ title: t('pages.articles.title') })
       :title="t('pages.articles.title')"
       :subtitle="t('pages.articles.subtitle')"
     />
-    <section class="max-w-7xl mx-auto px-6 md:px-8 pb-24 md:pb-32">
+    <section class="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-24">
       <div
         v-if="articles && articles.length"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
       >
-        <ArticleCard v-for="article in articles" :key="article.slug" :article="article" />
+        <ArticleCard
+          v-for="(article, index) in articles"
+          :key="article.slug"
+          :article="article"
+          :eager="index < 3"
+        />
       </div>
-      <p v-else class="text-on-surface-variant">{{ t('pages.articles.empty') }}</p>
+      <p v-else class="font-body text-on-surface-muted">{{ t('pages.articles.empty') }}</p>
     </section>
   </div>
 </template>

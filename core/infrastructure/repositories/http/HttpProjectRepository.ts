@@ -39,7 +39,9 @@ export class HttpProjectRepository implements ProjectRepository {
       },
     )
 
-    return data.projetos.conteudo.map(mapearResumoProjeto)
+    return data.projetos.conteudo.map((dto) =>
+      mapearResumoProjeto(this.baseUrl, dto),
+    )
   }
 
   async findBySlug(slug: string, locale: string): Promise<Project | null> {
@@ -52,7 +54,9 @@ export class HttpProjectRepository implements ProjectRepository {
       },
     )
 
-    return data.projetoPorSlug ? mapearProjeto(data.projetoPorSlug) : null
+    return data.projetoPorSlug
+      ? mapearProjeto(this.baseUrl, data.projetoPorSlug)
+      : null
   }
 
   private offsetParaPagina(offset: number, tamanho: number): number {

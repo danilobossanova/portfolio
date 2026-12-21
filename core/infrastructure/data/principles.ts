@@ -9,7 +9,7 @@ export const principlesData: LocalizedPrinciples = {
       title: 'Arquitetura limpa',
       description:
         'Sistemas desacoplados que isolam lógica de negócio de infraestrutura e frameworks.',
-      icon: 'Layout',
+      icon: 'Layers',
     },
     {
       id: 'robust-integrations',
@@ -21,13 +21,13 @@ export const principlesData: LocalizedPrinciples = {
       id: 'readable-code',
       title: 'Código legível',
       description: 'Código que prioriza comunicação entre humanos e facilita revisão.',
-      icon: 'FileText',
+      icon: 'Code2',
     },
     {
       id: 'decisions-with-context',
       title: 'Decisões com contexto',
       description: 'Escolhas baseadas em fatos, necessidades do negócio e restrições reais.',
-      icon: 'Brain',
+      icon: 'Scale',
     },
     {
       id: 'clear-communication',
@@ -47,7 +47,7 @@ export const principlesData: LocalizedPrinciples = {
       id: 'clean-architecture',
       title: 'Clean architecture',
       description: 'Decoupled systems that isolate business logic from infrastructure and frameworks.',
-      icon: 'Layout',
+      icon: 'Layers',
     },
     {
       id: 'robust-integrations',
@@ -59,13 +59,13 @@ export const principlesData: LocalizedPrinciples = {
       id: 'readable-code',
       title: 'Readable code',
       description: 'Code that prioritises human communication and easy reviews.',
-      icon: 'FileText',
+      icon: 'Code2',
     },
     {
       id: 'decisions-with-context',
       title: 'Decisions with context',
       description: 'Choices based on facts, business needs and real constraints.',
-      icon: 'Brain',
+      icon: 'Scale',
     },
     {
       id: 'clear-communication',

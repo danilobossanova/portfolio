@@ -59,7 +59,7 @@ export class HttpArticleRepository implements ArticleRepository {
     )
 
     return data.artigos.conteudo.map((dto) =>
-      mapearResumoArtigo(dto, this.authorName),
+      mapearResumoArtigo(this.baseUrl, dto, this.authorName),
     )
   }
 
@@ -74,7 +74,7 @@ export class HttpArticleRepository implements ArticleRepository {
     )
 
     return data.artigoPorSlug
-      ? mapearArtigo(data.artigoPorSlug, this.authorName)
+      ? mapearArtigo(this.baseUrl, data.artigoPorSlug, this.authorName)
       : null
   }
 
@@ -91,7 +91,7 @@ export class HttpArticleRepository implements ArticleRepository {
     )
 
     return data.artigos.conteudo.map((dto) =>
-      mapearResumoArtigo(dto, this.authorName),
+      mapearResumoArtigo(this.baseUrl, dto, this.authorName),
     )
   }
 

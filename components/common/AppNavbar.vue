@@ -7,137 +7,156 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: profile } = useSiteProfile()
 
+/*
+ * Solid and sticky rather than fixed + translucent: the previous navbar let
+ * high-contrast content ghost through its backdrop blur, and `fixed` forced
+ * every page to reserve top padding. Sticky keeps the header in flow.
+ */
+
 // Theme is driven by @nuxtjs/color-mode: it injects a synchronous
 // pre-hydration script that sets html.dark from the stored preference,
 // so SSR output and the client agree on first paint (no FOUC, no
 // hydration mismatch on the theme-dependent class).
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
-const toggleDark = () => {
+const toggleTheme = () => {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
 }
+/*
+ * The accessible name is deliberately state-independent. A label that reads
+ * "switch to dark" is prerendered into the static HTML, and Vue keeps the
+ * server's attribute on hydration mismatch — so a state-dependent name is
+ * wrong for every visitor whose theme differs from the build-time default.
+ * The icon conveys the state and lives in <ClientOnly>, which does re-render.
+ */
+
+const brandInitial = computed(() => (profile.value?.brandName ?? '').trim().charAt(0) || 'D')
 
 const isMenuOpen = ref(false)
-const isScrolled = ref(false)
 
 const navLinks = computed(() => [
-  { name: t('nav.home'), to: localePath('/') },
-  { name: t('nav.projects'), to: localePath('/projetos') },
-  { name: t('nav.writing'), to: localePath('/artigos') },
-  { name: t('nav.contact'), to: localePath('/contato') },
+  { name: t('nav.home'), to: localePath('/'), exact: true },
+  { name: t('nav.writing'), to: localePath('/artigos'), exact: false },
+  { name: t('nav.projects'), to: localePath('/projetos'), exact: false },
+  { name: t('nav.contact'), to: localePath('/contato'), exact: false },
 ])
 
-const onScroll = () => {
-  isScrolled.value = window.scrollY > 50
-}
-
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+// Close the mobile sheet whenever navigation actually happens.
+const route = useRoute()
+watch(() => route.fullPath, () => (isMenuOpen.value = false))
 </script>
 
 <template>
-  <nav
-    :class="[
-      'fixed top-0 w-full z-50 transition-all duration-300 border-b',
-      isScrolled
-        ? 'bg-background/85 backdrop-blur-md py-4 border-outline-variant/20'
-        : 'bg-transparent py-6 border-transparent',
-    ]"
+  <header
+    class="sticky top-0 z-40 bg-surface border-b border-outline-subtle transition-colors duration-200"
   >
-    <div class="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center gap-6">
+    <div
+      class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-4"
+    >
       <NuxtLink
         :to="localePath('/')"
-        class="font-headline italic font-bold text-2xl tracking-tight"
+        class="flex items-center gap-3 whitespace-nowrap shrink-0 rounded-full"
       >
-        {{ profile?.brandName }}
+        <span
+          class="w-9 h-9 rounded-full bg-primary text-on-primary font-display text-[18px] font-semibold flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          {{ brandInitial }}
+        </span>
+        <span
+          class="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.2px] text-on-surface"
+        >
+          {{ profile?.brandName }}
+        </span>
       </NuxtLink>
 
-      <!-- Desktop -->
-      <div class="hidden md:flex items-center space-x-6">
+      <!-- Desktop navigation -->
+      <nav :aria-label="t('common.mainNav')" class="hidden md:flex items-center gap-7">
         <NuxtLink
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
-          class="text-sm font-medium hover:text-primary transition-colors uppercase tracking-widest"
+          :exact-active-class="link.exact ? 'text-primary' : ''"
+          :active-class="link.exact ? '' : 'text-primary'"
+          class="font-headline text-[15px] font-semibold whitespace-nowrap shrink-0 text-on-surface hover:text-primary transition-colors duration-150"
         >
           {{ link.name }}
         </NuxtLink>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
         <NuxtLink
           :to="localePath('/busca')"
-          class="p-2 rounded-full hover:bg-surface-container transition-colors"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-subtle border border-outline-subtle text-on-surface hover:border-primary hover:text-primary transition-colors duration-150 shrink-0"
           :aria-label="t('nav.search')"
         >
-          <Search :size="18" />
+          <Search :size="18" aria-hidden="true" />
         </NuxtLink>
-        <LocaleSwitcher />
+
+        <LocaleSwitcher class="hidden sm:inline-flex" />
+
         <button
           type="button"
-          class="p-2 rounded-full hover:bg-surface-container transition-colors"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-subtle border border-outline-subtle text-on-surface hover:border-primary hover:text-primary transition-colors duration-150 shrink-0"
           :aria-label="t('common.toggleTheme')"
-          @click="toggleDark"
+          :title="t('common.toggleTheme')"
+          @click="toggleTheme"
         >
           <ClientOnly>
-            <Sun v-if="isDark" :size="18" />
-            <Moon v-else :size="18" />
+            <Sun v-if="isDark" :size="18" aria-hidden="true" />
+            <Moon v-else :size="18" aria-hidden="true" />
             <template #fallback>
               <div class="w-[18px] h-[18px]" aria-hidden="true" />
             </template>
           </ClientOnly>
         </button>
-      </div>
 
-      <!-- Mobile -->
-      <div class="md:hidden flex items-center space-x-2">
         <NuxtLink
-          :to="localePath('/busca')"
-          class="p-2"
-          :aria-label="t('nav.search')"
+          :to="localePath('/contato')"
+          class="hidden lg:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-headline text-[15px] font-semibold whitespace-nowrap shrink-0 hover:bg-on-primary-soft transition-colors duration-150"
         >
-          <Search :size="20" />
+          {{ t('common.talkToMe') }}
         </NuxtLink>
+
         <button
           type="button"
-          class="p-2"
-          :aria-label="t('common.toggleTheme')"
-          @click="toggleDark"
-        >
-          <ClientOnly>
-            <Sun v-if="isDark" :size="20" />
-            <Moon v-else :size="20" />
-            <template #fallback>
-              <div class="w-[20px] h-[20px]" aria-hidden="true" />
-            </template>
-          </ClientOnly>
-        </button>
-        <button
-          type="button"
-          class="p-2"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-subtle border border-outline-subtle text-on-surface hover:border-primary hover:text-primary transition-colors shrink-0"
           :aria-label="isMenuOpen ? t('common.closeMenu') : t('common.openMenu')"
           :aria-expanded="isMenuOpen"
           aria-controls="mobile-menu"
           @click="isMenuOpen = !isMenuOpen"
         >
-          <Menu v-if="!isMenuOpen" :size="22" />
-          <X v-else :size="22" />
+          <Menu v-if="!isMenuOpen" :size="20" aria-hidden="true" />
+          <X v-else :size="20" aria-hidden="true" />
         </button>
       </div>
     </div>
 
+    <!-- Mobile sheet -->
     <div
       v-if="isMenuOpen"
       id="mobile-menu"
-      class="md:hidden absolute top-full left-0 w-full bg-background border-b border-outline-variant/20 p-8 space-y-4"
+      class="md:hidden border-t border-outline-subtle bg-surface px-6 py-4 flex flex-col gap-3"
     >
       <NuxtLink
         v-for="link in navLinks"
         :key="link.to"
         :to="link.to"
-        class="block text-lg font-medium"
-        @click="isMenuOpen = false"
+        :exact-active-class="link.exact ? 'text-primary' : ''"
+        :active-class="link.exact ? '' : 'text-primary'"
+        class="py-2 font-headline text-[16px] font-semibold text-on-surface"
       >
         {{ link.name }}
       </NuxtLink>
-      <LocaleSwitcher class="pt-4 border-t border-outline-variant/30" />
+      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-outline-subtle">
+        <LocaleSwitcher class="sm:hidden" />
+        <NuxtLink
+          :to="localePath('/contato')"
+          class="inline-flex items-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-headline text-[14px] font-semibold"
+        >
+          {{ t('common.talkToMe') }}
+        </NuxtLink>
+      </div>
     </div>
-  </nav>
+  </header>
 </template>

@@ -10,9 +10,26 @@ export default defineNuxtConfig({
     '@core': fileURLToPath(new URL('./core', import.meta.url)),
   },
 
-  // SSG — gera HTML estático em `dist/`
+  // SSG — gera HTML estático em `.output/public/`
   ssr: true,
+  /**
+   * `preset: 'static'` precisa ficar: o Cloudflare Pages roda `npm run
+   * build`, e sem ele o `nuxt build` gera um build de servidor em vez do
+   * estático -- foi o que derrubou o deploy quando tentei remover a chave.
+   *
+   * O `@ts-expect-error` existe porque o `nuxt` 3.21 passou a trazer o
+   * `@nuxt/cli` 4.x, que depende de `@nuxt/schema` ^4. O npm hasteia essa
+   * cópia para a raiz do `node_modules` enquanto o runtime carrega a 3.21
+   * aninhada em `nuxt/`, e a tsconfig gerada aponta para a da raiz. Ou
+   * seja: o type-check lê o schema do Nuxt 4 e reprova config legítima de
+   * Nuxt 3. Tentei redirecionar o path pela `typescript.tsConfig`; o Nuxt
+   * sobrescreve `paths` depois do merge e não pegou.
+   *
+   * Quando as duas versões convergirem, o próprio `@ts-expect-error` avisa:
+   * sem erro para suprimir, ele vira erro e a linha sai daqui.
+   */
   nitro: {
+    // @ts-expect-error schema do Nuxt 4 resolvido por engano; ver acima
     preset: 'static',
     prerender: {
       crawlLinks: true,
@@ -37,13 +54,10 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] },
-      {
-        name: 'Newsreader',
-        provider: 'google',
-        weights: [400, 700],
-        styles: ['normal', 'italic'],
-      },
+      // Jost drives both `font-display` and `font-headline`.
+      { name: 'Jost', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Open Sans', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 600] },
     ],
     defaults: {
       weights: [400],
@@ -71,14 +85,14 @@ export default defineNuxtConfig({
           content:
             'Portfólio do Engenheiro de Software Senior — arquitetura, sistemas distribuídos, APIs e integrações confiáveis.',
         },
-        { name: 'theme-color', content: '#171717' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#121118', media: '(prefers-color-scheme: dark)' },
         // Open Graph
         { property: 'og:type', content: 'website' },
         { property: 'og:title', content: 'Portfólio — Engenheiro de Software Senior' },
         {
           property: 'og:description',
-          content:
-            'Arquitetura limpa, integrações confiáveis e software construído para durar.',
+          content: 'Arquitetura limpa, integrações confiáveis e software construído para durar.',
         },
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
@@ -94,12 +108,14 @@ export default defineNuxtConfig({
       { code: 'pt-BR', language: 'pt-BR', name: 'Português', file: 'pt-BR.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
     ],
-    // v9: langDir is relative to restructureDir (default 'i18n/').
+    /*
+     * `langDir` is relative to `restructureDir` (default 'i18n/').
+     *
+     * Não há `lazy` aqui: a v10 removeu a opção porque o carregamento
+     * sob demanda passou a ser o comportamento único quando os locales
+     * declaram `file`. Reintroduzi-la quebra o type-check.
+     */
     langDir: 'locales',
-    lazy: true,
-    bundle: {
-      optimizeTranslationDirective: false,
-    },
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'i18n_redirected',
