@@ -205,13 +205,34 @@ html.dark .hero-aura {
   animation: scrollCue 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+/*
+ * Os badges do hero só existem no cliente, porque a posição de cada um é
+ * sorteada a cada visita (ver `TechBadges.vue`). Essa entrada suave evita
+ * que eles apareçam de estalo depois da hidratação.
+ *
+ * O estado natural do elemento é opaco e a animação parte do zero. Assim,
+ * com movimento reduzido o `animation: none` abaixo apenas cancela a
+ * entrada: o badge fica visível, em vez de sumir travado em opacidade 0.
+ */
+@keyframes badgeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.animate-badge-in {
+  animation: badgeIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-marquee-up,
   .eq-bar,
-  .animate-scroll-cue {
+  .animate-scroll-cue,
+  .animate-badge-in {
     animation: none !important;
   }
   /*
