@@ -6,6 +6,19 @@ import TechBadges from '~/components/common/TechBadges.vue'
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: profile } = useSiteProfile()
+
+/**
+ * Badges de tecnologia desligados por ora.
+ *
+ * As fotos de retrato em uso já trazem os ícones desenhados na própria
+ * imagem, então o componente duplicava cada um deles na tela — dois
+ * "Spring AI" lado a lado, dois "Java", e assim por diante.
+ *
+ * O componente continua montado e importado de propósito: quando chegar um
+ * retrato sem os ícones desenhados, basta trocar esta constante para `true`
+ * e os badges voltam exatamente como estavam.
+ */
+const MOSTRAR_BADGES = false
 </script>
 
 <template>
@@ -76,7 +89,7 @@ const { data: profile } = useSiteProfile()
               />
             </div>
 
-            <TechBadges />
+            <TechBadges v-if="MOSTRAR_BADGES" />
           </div>
         </div>
       </div>

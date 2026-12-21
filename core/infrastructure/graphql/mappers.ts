@@ -47,6 +47,16 @@ import { sanitizarHtml } from '../content/sanitizeHtml'
  */
 export const RETRATO_DE_RESERVA = '/images/profile/danilo-stack-3.webp'
 
+/**
+ * Imagem de reserva do Ferramental, servida do próprio site.
+ *
+ * Aqui não é "o CMS pode não mandar": o schema do CMS não modela essa
+ * imagem de jeito nenhum (sondei `ferramental`, `secaoFerramental` e
+ * `gruposFerramenta.imagem` — todos `FieldUndefined`). Sem reserva, a
+ * seção perdia a coluna da direita e esticava para as 12 colunas.
+ */
+export const FERRAMENTAL_DE_RESERVA = '/images/profile/danilo-ferramental.webp'
+
 // -------------------------------------------------------------------------
 // Utilidades internas
 // -------------------------------------------------------------------------
@@ -295,10 +305,10 @@ export function mapearSiteProfile(
     manifestoImage: urlCapaOpt(baseUrl, manifesto.imagem),
     /**
      * O schema do CMS não modela a imagem do Ferramental — só `hero.imagem`
-     * e `manifesto.imagem` existem. Fica indefinido até o CMS ganhar o campo;
-     * a seção trata a ausência.
+     * e `manifesto.imagem` existem. Até o CMS ganhar o campo, serve a
+     * imagem local em vez de deixar a seção sem a coluna da direita.
      */
-    toolkitImage: undefined,
+    toolkitImage: FERRAMENTAL_DE_RESERVA,
     social: contato.links
       .map(mapearLinkSocial)
       .filter((link): link is SocialLink => link !== undefined),
