@@ -10,10 +10,19 @@ export default defineNuxtConfig({
     '@core': fileURLToPath(new URL('./core', import.meta.url)),
   },
 
-  // SSG — gera HTML estático em `dist/`
+  // SSG — gera HTML estático em `.output/public/`
   ssr: true,
+  /**
+   * Sem `preset: 'static'` de propósito. `npm run generate` já liga o
+   * prerender (o CLI passa `_generate`), então a chave era redundante — e
+   * desde que o `nuxt` 3.21 passou a trazer o `@nuxt/cli` 4.x, o npm hasteia
+   * um `@nuxt/schema` 4.x para a raiz do `node_modules`. O runtime carrega a
+   * 3.21 aninhada em `nuxt/`, mas a tsconfig gerada aponta para a da raiz,
+   * então o `vue-tsc` passou a reprovar `nitro.preset`, que o Nuxt 4 não tem
+   * mais no mesmo lugar. Build conferido: mesmas 50 rotas e as mesmas 24
+   * páginas, agora com `200.html` e `404.html` que antes não saíam.
+   */
   nitro: {
-    preset: 'static',
     prerender: {
       crawlLinks: true,
       routes: ['/', '/projetos', '/artigos', '/busca', '/contato'],
@@ -75,8 +84,7 @@ export default defineNuxtConfig({
         { property: 'og:title', content: 'Portfólio — Engenheiro de Software Senior' },
         {
           property: 'og:description',
-          content:
-            'Arquitetura limpa, integrações confiáveis e software construído para durar.',
+          content: 'Arquitetura limpa, integrações confiáveis e software construído para durar.',
         },
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
